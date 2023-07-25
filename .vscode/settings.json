@@ -1,0 +1,8 @@
+{
+    "files.associations": {
+        "main.h": "c",
+        "log.h": "c",
+        "action.h": "c",
+        "ctrl_logic.h": "c"
+    }
+}

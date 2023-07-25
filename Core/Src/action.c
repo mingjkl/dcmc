@@ -1,0 +1,783 @@
+/*
+ * @Author: emmovo
+ * @Date: 2023-07-19 02:37:50
+ * @LastEditors: emmovo
+ * @LastEditTime: 2023-07-24 20:40:25
+ * @FilePath: \firmware\Core\Src\action.c
+ * @Description: 
+ * 
+ * Copyright (c) 2023 by mingjkl@live.com/emmovo.com, All Rights Reserved. 
+ */
+
+#include "action.h"
+#include "main.h"
+#include "log.h"
+
+#define MOTOR_BRAKE_TIME_MS 100
+
+#define IO_LEVEL_FILT_WAIT_TIME_MS 1
+#define IO_LEVEL_FILT_TIMES 5
+#define IO_DEFAULT_LEVEL GPIO_PIN_SET
+
+#define ADC1_FILTER_TIMES 20
+#define ADC2_FILTER_TIMES 200
+
+
+struct status_data_s status_data;
+struct status_data_s status_data_last;
+
+
+
+void status_init(void)
+{
+    status_data.key1_state = get_key1_state();
+    status_data.key2_state = get_key2_state();
+    status_data.key3_state = get_key3_state();
+    status_data.key4_state = get_key4_state();
+
+    status_data.contact1_state = get_contact1_state();
+    status_data.contact2_state = get_contact2_state();
+    status_data.contact3_state = get_contact3_state();
+
+    status_data.motor1_cur = 0;
+    status_data.motor2_cur = 0;
+    status_data.vin = 0;
+    status_data.set_cur_threshold = 0;
+
+    status_data_last.key1_state = status_data.key1_state;
+    status_data_last.key2_state = status_data.key2_state;
+    status_data_last.key3_state = status_data.key3_state;
+    status_data_last.key4_state = status_data.key4_state;
+
+    status_data_last.contact1_state = status_data.contact1_state;
+    status_data_last.contact2_state = status_data.contact2_state;
+    status_data_last.contact3_state = status_data.contact3_state;
+
+    status_data_last.motor1_cur = status_data.motor1_cur;
+    status_data_last.motor2_cur = status_data.motor2_cur;
+
+
+}
+
+void flash_led_set(uint8_t state)
+{
+  if(state == 0)
+  {
+    HAL_GPIO_WritePin(FLASH_LED_GPIO_Port, FLASH_LED_Pin, GPIO_PIN_RESET);
+    log_action("flash led off");
+  }
+  else
+  {
+    HAL_GPIO_WritePin(FLASH_LED_GPIO_Port, FLASH_LED_Pin, GPIO_PIN_SET);
+    log_action("flash led on");
+  }
+  
+}
+
+void fcn_led1_set(uint8_t state)
+{
+  if(state == 0)
+  {
+    HAL_GPIO_WritePin(FCN_LED1_GPIO_Port, FCN_LED1_Pin, GPIO_PIN_SET);
+    log_action("fcn led1 on");
+  }
+  else
+  {
+    HAL_GPIO_WritePin(FCN_LED1_GPIO_Port, FCN_LED1_Pin, GPIO_PIN_RESET);
+    log_action("fcn led1 off");
+  }
+}
+
+void em2_enable_set(uint8_t state)
+{
+  if(state == 1)
+  {
+    HAL_GPIO_WritePin(EM1_ENABLE_GPIO_Port, EM1_ENABLE_Pin, GPIO_PIN_RESET);
+    log_action("em1 enable on");
+  }
+  else
+  {
+    HAL_GPIO_WritePin(EM1_ENABLE_GPIO_Port, EM1_ENABLE_Pin, GPIO_PIN_SET);
+    log_action("em1 enable off");
+  }
+}
+
+void em1_enable_set(uint8_t state)
+{
+  if(state == 1)
+  {
+    HAL_GPIO_WritePin(EM2_ENABLE_GPIO_Port, EM2_ENABLE_Pin, GPIO_PIN_RESET);
+    log_action("em2 enable on");
+  }
+  else
+  {
+    HAL_GPIO_WritePin(EM2_ENABLE_GPIO_Port, EM2_ENABLE_Pin, GPIO_PIN_SET);
+    log_action("em2 enable off");
+  }
+}
+
+
+void fault_out_set(uint8_t state)
+{
+  if(state == 1)
+  {
+    HAL_GPIO_WritePin(FAULT_GPIO_Port, FAULT_Pin, GPIO_PIN_RESET);
+    log_action("fault out on");
+  }
+  else
+  {
+    HAL_GPIO_WritePin(FAULT_GPIO_Port, FAULT_Pin, GPIO_PIN_SET);
+    log_action("fault out off");
+  }
+}
+
+void motor1_stop(void)
+{
+  HAL_GPIO_WritePin(M1_IN1_GPIO_Port, M1_IN1_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(M1_IN2_GPIO_Port, M1_IN2_Pin, GPIO_PIN_RESET);
+}
+
+void motor1_forward(void)
+{
+
+  motor1_stop();
+  osDelay(MOTOR_BRAKE_TIME_MS);
+  HAL_GPIO_WritePin(M1_IN1_GPIO_Port, M1_IN1_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(M1_IN2_GPIO_Port, M1_IN2_Pin, GPIO_PIN_SET);
+  log_action("motor1 forward");
+}
+
+void motor1_reverse(void)
+{
+
+  motor1_stop();
+  osDelay(MOTOR_BRAKE_TIME_MS);
+  HAL_GPIO_WritePin(M1_IN1_GPIO_Port, M1_IN1_Pin, GPIO_PIN_SET);
+  HAL_GPIO_WritePin(M1_IN2_GPIO_Port, M1_IN2_Pin, GPIO_PIN_RESET);
+  log_action("motor1 reverse");
+}
+
+void motor2_stop(void)
+{
+  HAL_GPIO_WritePin(M2_IN1_GPIO_Port, M2_IN1_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(M2_IN2_GPIO_Port, M2_IN2_Pin, GPIO_PIN_RESET);
+}
+
+void motor2_forward(void)
+{
+
+  motor2_stop();
+  osDelay(MOTOR_BRAKE_TIME_MS);
+  HAL_GPIO_WritePin(M2_IN1_GPIO_Port, M2_IN1_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(M2_IN2_GPIO_Port, M2_IN2_Pin, GPIO_PIN_SET);
+  log_action("motor2 forward");
+}
+
+void motor2_reverse(void)
+{
+  motor2_stop();
+  osDelay(MOTOR_BRAKE_TIME_MS);
+  HAL_GPIO_WritePin(M2_IN1_GPIO_Port, M2_IN1_Pin, GPIO_PIN_SET);
+  HAL_GPIO_WritePin(M2_IN2_GPIO_Port, M2_IN2_Pin, GPIO_PIN_RESET);
+  log_action("motor2 reverse");
+}
+
+GPIO_PinState io_level_filt(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin)
+{
+  uint8_t temp = 0;
+  uint8_t i = 0;
+
+  for (i = 0; i < IO_LEVEL_FILT_TIMES; i++)
+  {
+    if(HAL_GPIO_ReadPin(GPIOx, GPIO_Pin) == GPIO_PIN_RESET)
+    {
+      temp++;
+    }
+    osDelay(IO_LEVEL_FILT_WAIT_TIME_MS);
+  }
+
+  if(temp == IO_LEVEL_FILT_TIMES)
+  {
+    return GPIO_PIN_RESET;
+  }
+  else
+  {
+    return GPIO_PIN_SET;
+  }
+}
+
+bool get_key1_state(void)
+{
+  if(io_level_filt(KEY1_GPIO_Port, KEY1_Pin) == GPIO_PIN_RESET)
+  {
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+bool get_key2_state(void)
+{
+  if(io_level_filt(KEY2_GPIO_Port, KEY2_Pin) == GPIO_PIN_RESET)
+  {
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+bool get_key3_state(void)
+{
+  if(io_level_filt(KEY3_GPIO_Port, KEY3_Pin) == GPIO_PIN_RESET)
+  {
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+bool get_key4_state(void)
+{
+  if(io_level_filt(KEY4_GPIO_Port, KEY4_Pin) == GPIO_PIN_RESET)
+  {
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+bool get_contact1_state(void)
+{
+  if(io_level_filt(CONTACT1_GPIO_Port, CONTACT1_Pin) == GPIO_PIN_RESET)
+  {
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+bool get_contact2_state(void)
+{
+  if(io_level_filt(CONTACT2_GPIO_Port, CONTACT2_Pin) == GPIO_PIN_RESET)
+  {
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+bool get_contact3_state(void)
+{
+  if(io_level_filt(CONTACT3_GPIO_Port, CONTACT3_Pin) == GPIO_PIN_RESET)
+  {
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+uint32_t get_motor1_cur(void)
+{
+  return status_data.motor1_cur;
+}
+
+uint32_t get_motor2_cur(void)
+{
+  return status_data.motor2_cur;
+}
+
+uint32_t get_vin(void)
+{
+  return status_data.vin;
+}
+
+uint32_t get_set_cur_threshold(void)
+{
+  return status_data.set_cur_threshold;
+}
+
+// void adc1_get_value_4ch(uint16_t *value)
+// {
+  
+//   uint16_t temp1 = 0;
+//   uint16_t temp2 = 0;
+//   uint16_t temp3 = 0;
+//   uint16_t temp4 = 0;
+
+//   if(HAL_ADC_Start(&hadc1) != HAL_OK)
+//   {
+//     Error_Handler();
+//   }
+//   else
+//   {
+//     if(HAL_ADC_PollForConversion(&hadc1, 1000) == HAL_OK)
+//     {
+//       temp1 = HAL_ADC_GetValue(&hadc1);
+
+//       if(HAL_ADC_PollForConversion(&hadc1, 1000) == HAL_OK)
+//       {
+//         temp2 = HAL_ADC_GetValue(&hadc1);
+
+//         if(HAL_ADC_PollForConversion(&hadc1, 1000) == HAL_OK)
+//         {
+//           temp3 = HAL_ADC_GetValue(&hadc1);
+
+//           if(HAL_ADC_PollForConversion(&hadc1, 1000) == HAL_OK)
+//           {
+//             temp4 = HAL_ADC_GetValue(&hadc1);
+
+//             value[0] = temp1;
+//             value[1] = temp2;
+//             value[2] = temp3;
+//             value[3] = temp4;
+//           }
+//         }
+//       }
+//     }
+//     HAL_ADC_Stop(&hadc1);
+//   }
+// }
+
+// void analog_value_updata(void)
+// {
+//     uint16_t adc1_value[4] = {0};
+//     uint32_t adc1_value_sum[4] = {0};
+//     uint8_t i;
+
+//     for(i = 0; i < ADC1_FILTER_TIMES; i++)
+//     {
+//         adc1_get_value_4ch(adc1_value);
+//         adc1_value_sum[0] += adc1_value[0];
+//         adc1_value_sum[1] += adc1_value[1];
+//         adc1_value_sum[2] += adc1_value[2];
+//         adc1_value_sum[3] += adc1_value[3];
+//         osDelay(1);         // ?
+//     }
+
+//     // adc1_get_value_4ch(adc1_value);
+//     printf("vin:%d, thre:%d, m1:%d, m2:%d\r\n", adc_to_vin(adc1_value[2]), adc_to_set_cur_threshold(adc1_value[0]), adc1_value[1], adc1_value[3]);
+
+
+//     status_data.vin = adc_to_vin((uint16_t)(adc1_value_sum[1] / ADC1_FILTER_TIMES));
+//     status_data.set_cur_threshold = adc_to_set_cur_threshold((uint16_t)(adc1_value_sum[0] / ADC1_FILTER_TIMES));
+
+//     status_data.motor1_cur = adc_to_cur((uint16_t)(adc1_value_sum[2] / ADC1_FILTER_TIMES));
+//     status_data.motor2_cur = adc_to_cur((uint16_t)(adc1_value_sum[3] / ADC1_FILTER_TIMES));
+
+// //     printf("vin: %d, thre: %d, m1=%d,m2=%d\r\n", status_data.vin, status_data.set_cur_threshold, status_data.motor1_cur, status_data.motor2_cur);
+// }
+
+void vin_and_set_cur_threshold_updata(void)
+{
+    uint32_t adc1_value[2] = {0};
+    uint32_t adc1_value_sum[2] = {0};
+    uint8_t i;
+
+    for(i = 0; i < ADC1_FILTER_TIMES; i++)
+    {
+
+
+        adc1_get_value_2ch(adc1_value);
+        adc1_value_sum[0] += adc1_value[0];
+        adc1_value_sum[1] += adc1_value[1];
+        osDelay(1);         // ?
+    }
+
+    status_data.vin = adc_to_vin((uint16_t)(adc1_value_sum[1] / ADC1_FILTER_TIMES));
+    status_data.set_cur_threshold = adc_to_set_cur_threshold((uint16_t)(adc1_value_sum[0] / ADC1_FILTER_TIMES));
+
+
+    // ==== test ====
+    // adc1_get_value_2ch(adc1_value);
+    // status_data.vin = adc_to_vin(adc1_value[1]);
+    // status_data.set_cur_threshold = adc_to_set_cur_threshold(adc1_value[0]);
+    // printf("vin: %d, set_cur_threshold: %d\r\n", status_data.vin, status_data.set_cur_threshold);
+    // ==============
+
+    
+}
+
+void motor1_cur_and_motor2_cur_updata(void)
+{
+   uint32_t adc2_value[2] = {0};
+   uint32_t adc2_value_sum[2] = {0};
+   uint8_t i;
+
+   for(i = 0; i < ADC2_FILTER_TIMES; i++)
+   {
+       adc2_value[0] = 0;
+       adc2_value[1] = 0;
+
+       adc2_get_value_2ch(adc2_value);
+       
+       adc2_value_sum[0] += adc2_value[0];
+       adc2_value_sum[1] += adc2_value[1];
+
+       osDelay(1);         // ?
+   }
+
+
+
+   status_data.motor1_cur = adc_to_cur(adc2_value_sum[0] / ADC2_FILTER_TIMES);
+   status_data.motor2_cur = adc_to_cur(adc2_value_sum[1] / ADC2_FILTER_TIMES);
+
+  //  printf("m1=%d,m2=%d\r\n", status_data.motor1_cur, status_data.motor2_cur);
+
+   // ==== test ====
+   // adc2_get_value_2ch(adc2_value);
+   // // status_data.motor1_cur = adc_to_cur(adc2_value[0]);
+   // // status_data.motor2_cur = adc_to_cur(adc2_value[1]);
+   // status_data.motor1_cur = (uint16_t)adc2_value[0];
+   // status_data.motor2_cur = (uint16_t)adc2_value[1];
+   // printf("m1=%d,m2=%d\r\n", status_data.motor1_cur, status_data.motor2_cur);
+   // ==============
+
+}
+
+
+
+
+bool adc1_get_value(uint32_t *value)
+{
+  if(HAL_ADC_Start(&hadc1) == HAL_OK)
+  {
+    
+    if(HAL_ADC_PollForConversion(&hadc1, 1000) == HAL_OK)
+    {
+      value[0] = HAL_ADC_GetValue(&hadc1);
+      return true;
+    }
+    else
+    {
+      return false;
+    }
+  }
+  else
+  {
+    return false;
+  }
+}
+
+bool adc2_get_value(uint32_t *value)
+{
+ if(HAL_ADC_Start(&hadc2) == HAL_OK)
+ {
+   if(HAL_ADC_PollForConversion(&hadc2, 1000) == HAL_OK)
+   {
+     *value = HAL_ADC_GetValue(&hadc2);
+     return true;
+   }
+   else
+   {
+     return false;
+   }
+ }
+ else
+ {
+   return false;
+ }
+}
+
+void adc1_get_value_2ch(uint32_t *value)
+{
+  
+  uint16_t temp1 = 0;
+  uint16_t temp2 = 0;
+
+  if(HAL_ADC_Start(&hadc1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  else
+  {
+    if(HAL_ADC_PollForConversion(&hadc1, 1000) == HAL_OK)
+    {
+      temp1 = HAL_ADC_GetValue(&hadc1);
+
+      if(HAL_ADC_PollForConversion(&hadc1, 1000) == HAL_OK)
+      {
+        temp2 = HAL_ADC_GetValue(&hadc1);
+
+        value[0] = temp1;
+        value[1] = temp2;
+      }
+    }
+    HAL_ADC_Stop(&hadc1);
+  }
+}
+
+void adc2_get_value_2ch(uint32_t *value)
+{
+   
+   uint16_t temp1 = 0;
+   uint16_t temp2 = 0;
+ 
+   if(HAL_ADC_Start(&hadc2) != HAL_OK)
+   {
+     Error_Handler();
+   }
+   else
+   {
+     if(HAL_ADC_PollForConversion(&hadc2, 1000) == HAL_OK)
+     {
+       temp1 = HAL_ADC_GetValue(&hadc2);
+ 
+       if(HAL_ADC_PollForConversion(&hadc2, 1000) == HAL_OK)
+       {
+         temp2 = HAL_ADC_GetValue(&hadc2);
+ 
+         value[0] = temp1;
+         value[1] = temp2;
+       }
+     }
+     HAL_ADC_Stop(&hadc2);
+   }
+}
+
+bool is_key1_trigger(void)
+{
+  status_data.key1_state = get_key1_state();
+  if(status_data.key1_state != status_data_last.key1_state)
+  {
+    status_data_last.key1_state = status_data.key1_state;
+    log_action("key1 trigger");
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+bool is_key2_trigger(void)
+{
+  status_data.key2_state = get_key2_state();
+  if(status_data.key2_state != status_data_last.key2_state)
+  {
+    status_data_last.key2_state = status_data.key2_state;
+    log_action("key2 trigger");
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+bool is_key3_trigger(void)
+{
+    status_data.key3_state = get_key3_state();
+    if(status_data.key3_state != status_data_last.key3_state)
+    {
+        status_data_last.key3_state = status_data.key3_state;
+        log_action("key3 trigger");
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+bool is_key4_trigger(void)
+{
+    status_data.key4_state = get_key4_state();
+    if(status_data.key4_state != status_data_last.key4_state)
+    {
+        status_data_last.key4_state = status_data.key4_state;
+        log_action("key4 trigger");
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+bool is_contact1_trigger(void)
+{
+    status_data.contact1_state = get_contact1_state();
+    if(status_data.contact1_state != status_data_last.contact1_state)
+    {
+        status_data_last.contact1_state = status_data.contact1_state;
+        log_action("contact1 trigger");
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+bool is_contact2_trigger(void)
+{
+    status_data.contact2_state = get_contact2_state();
+    if(status_data.contact2_state != status_data_last.contact2_state)
+    {
+        status_data_last.contact2_state = status_data.contact2_state;
+        log_action("contact2 trigger");
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+bool is_contact3_trigger(void)
+{
+    status_data.contact3_state = get_contact3_state();
+    if(status_data.contact3_state != status_data_last.contact3_state)
+    {
+        status_data_last.contact3_state = status_data.contact3_state;
+        log_action("contact3 trigger");
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+uint16_t adc_to_cur(uint16_t value)
+{
+  uint16_t res = 0;
+
+  // unit: mA
+
+  res = (uint16_t)(value * 3300 / 4096);
+
+  return res;
+}
+
+uint16_t adc_to_vin(uint16_t value)
+{
+  uint16_t res = 0;
+
+  if (value < 2000)
+  {
+    res = 0;
+  }
+  else
+  {
+    res = (uint16_t)(value * 1751 / 100) + 1400;
+  }
+  return res;
+}
+
+uint16_t adc_to_set_cur_threshold(uint16_t value)
+{
+  uint16_t res = 0;
+
+  res = (((value * 11000 / 4096) - 1000) * 3 / 10) + 2000;
+  return res;
+}
+
+void monitor_updata(void)
+{
+    
+      printf("DATA:%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\r\n", 
+            status_data.key1_state, status_data.key2_state, status_data.key3_state, status_data.key4_state, \
+            status_data.contact1_state, status_data.contact2_state, status_data.contact3_state, \
+            status_data.motor1_cur, status_data.motor2_cur, status_data.vin, status_data.set_cur_threshold);
+      
+}
+
+
+
+void debug_bypass_cur_monitor(void)
+{
+  status_data.motor1_cur = 10;
+  status_data.motor2_cur = 10;
+  status_data.set_cur_threshold = 100;
+}
+
+void status_updata(void)
+{
+  if (HAL_GPIO_ReadPin(KEY1_GPIO_Port, KEY1_Pin) == GPIO_PIN_RESET)
+  {
+    status_data.key1_state = true;
+  }
+  else
+  {
+    status_data.key1_state = false;
+  }
+
+  if (HAL_GPIO_ReadPin(KEY2_GPIO_Port, KEY2_Pin) == GPIO_PIN_RESET)
+  {
+    status_data.key2_state = true;
+  }
+  else
+  {
+    status_data.key2_state = false;
+  }
+
+  if (HAL_GPIO_ReadPin(KEY3_GPIO_Port, KEY3_Pin) == GPIO_PIN_RESET)
+  {
+    status_data.key3_state = true;
+  }
+  else
+  {
+    status_data.key3_state = false;
+  }
+
+  if (HAL_GPIO_ReadPin(KEY4_GPIO_Port, KEY4_Pin) == GPIO_PIN_RESET)
+  {
+    status_data.key4_state = true;
+  }
+  else
+  {
+    status_data.key4_state = false;
+  }
+
+  if (HAL_GPIO_ReadPin(CONTACT1_GPIO_Port, CONTACT1_Pin) == GPIO_PIN_RESET)
+  {
+    status_data.contact1_state = true;
+  }
+  else
+  {
+    status_data.contact1_state = false;
+  }
+
+  if (HAL_GPIO_ReadPin(CONTACT2_GPIO_Port, CONTACT2_Pin) == GPIO_PIN_RESET)
+  {
+    status_data.contact2_state = true;
+  }
+  else
+  {
+    status_data.contact2_state = false;
+  }
+
+  if (HAL_GPIO_ReadPin(CONTACT3_GPIO_Port, CONTACT3_Pin) == GPIO_PIN_RESET)
+  {
+    status_data.contact3_state = true;
+  }
+  else
+  {
+    status_data.contact3_state = false;
+  }
+
+    motor1_cur_and_motor2_cur_updata();
+    vin_and_set_cur_threshold_updata();
+
+    // debug_bypass_cur_monitor(); // for debug
+
+    // analog_value_updata();
+
+}
+
+
