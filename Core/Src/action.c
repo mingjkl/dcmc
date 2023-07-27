@@ -13,20 +13,24 @@
 #include "main.h"
 #include "log.h"
 
-#define MOTOR_BRAKE_TIME_MS 100
+#define MOTOR_BRAKE_TIME_MS 100     // motor brake time, unit: ms
 
-#define IO_LEVEL_FILT_WAIT_TIME_MS 1
-#define IO_LEVEL_FILT_TIMES 5
-#define IO_DEFAULT_LEVEL GPIO_PIN_SET
+#define IO_LEVEL_FILT_WAIT_TIME_MS 1    // io level filter wait time, unit: ms
+#define IO_LEVEL_FILT_TIMES 5           // io level filter times
+#define IO_DEFAULT_LEVEL GPIO_PIN_SET   // io default level
 
-#define ADC1_FILTER_TIMES 20
-#define ADC2_FILTER_TIMES 200
+
+#define ADC1_FILTER_TIMES 20      // vin and set current threshold adc filter times
+#define ADC2_FILTER_TIMES 200     // motor current adc filter times
 
 
 struct status_data_s status_data;
 struct status_data_s status_data_last;
 
-
+/**
+ * @brief this function will init status_data and status_data_last
+ * 
+ */
 
 void status_init(void)
 {
@@ -182,6 +186,7 @@ void motor2_reverse(void)
   log_action("motor2 reverse");
 }
 
+
 GPIO_PinState io_level_filt(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin)
 {
   uint8_t temp = 0;
@@ -310,77 +315,6 @@ uint32_t get_set_cur_threshold(void)
   return status_data.set_cur_threshold;
 }
 
-// void adc1_get_value_4ch(uint16_t *value)
-// {
-  
-//   uint16_t temp1 = 0;
-//   uint16_t temp2 = 0;
-//   uint16_t temp3 = 0;
-//   uint16_t temp4 = 0;
-
-//   if(HAL_ADC_Start(&hadc1) != HAL_OK)
-//   {
-//     Error_Handler();
-//   }
-//   else
-//   {
-//     if(HAL_ADC_PollForConversion(&hadc1, 1000) == HAL_OK)
-//     {
-//       temp1 = HAL_ADC_GetValue(&hadc1);
-
-//       if(HAL_ADC_PollForConversion(&hadc1, 1000) == HAL_OK)
-//       {
-//         temp2 = HAL_ADC_GetValue(&hadc1);
-
-//         if(HAL_ADC_PollForConversion(&hadc1, 1000) == HAL_OK)
-//         {
-//           temp3 = HAL_ADC_GetValue(&hadc1);
-
-//           if(HAL_ADC_PollForConversion(&hadc1, 1000) == HAL_OK)
-//           {
-//             temp4 = HAL_ADC_GetValue(&hadc1);
-
-//             value[0] = temp1;
-//             value[1] = temp2;
-//             value[2] = temp3;
-//             value[3] = temp4;
-//           }
-//         }
-//       }
-//     }
-//     HAL_ADC_Stop(&hadc1);
-//   }
-// }
-
-// void analog_value_updata(void)
-// {
-//     uint16_t adc1_value[4] = {0};
-//     uint32_t adc1_value_sum[4] = {0};
-//     uint8_t i;
-
-//     for(i = 0; i < ADC1_FILTER_TIMES; i++)
-//     {
-//         adc1_get_value_4ch(adc1_value);
-//         adc1_value_sum[0] += adc1_value[0];
-//         adc1_value_sum[1] += adc1_value[1];
-//         adc1_value_sum[2] += adc1_value[2];
-//         adc1_value_sum[3] += adc1_value[3];
-//         osDelay(1);         // ?
-//     }
-
-//     // adc1_get_value_4ch(adc1_value);
-//     printf("vin:%d, thre:%d, m1:%d, m2:%d\r\n", adc_to_vin(adc1_value[2]), adc_to_set_cur_threshold(adc1_value[0]), adc1_value[1], adc1_value[3]);
-
-
-//     status_data.vin = adc_to_vin((uint16_t)(adc1_value_sum[1] / ADC1_FILTER_TIMES));
-//     status_data.set_cur_threshold = adc_to_set_cur_threshold((uint16_t)(adc1_value_sum[0] / ADC1_FILTER_TIMES));
-
-//     status_data.motor1_cur = adc_to_cur((uint16_t)(adc1_value_sum[2] / ADC1_FILTER_TIMES));
-//     status_data.motor2_cur = adc_to_cur((uint16_t)(adc1_value_sum[3] / ADC1_FILTER_TIMES));
-
-// //     printf("vin: %d, thre: %d, m1=%d,m2=%d\r\n", status_data.vin, status_data.set_cur_threshold, status_data.motor1_cur, status_data.motor2_cur);
-// }
-
 void vin_and_set_cur_threshold_updata(void)
 {
     uint32_t adc1_value[2] = {0};
@@ -389,7 +323,6 @@ void vin_and_set_cur_threshold_updata(void)
 
     for(i = 0; i < ADC1_FILTER_TIMES; i++)
     {
-
 
         adc1_get_value_2ch(adc1_value);
         adc1_value_sum[0] += adc1_value[0];
@@ -400,15 +333,6 @@ void vin_and_set_cur_threshold_updata(void)
     status_data.vin = adc_to_vin((uint16_t)(adc1_value_sum[1] / ADC1_FILTER_TIMES));
     status_data.set_cur_threshold = adc_to_set_cur_threshold((uint16_t)(adc1_value_sum[0] / ADC1_FILTER_TIMES));
 
-
-    // ==== test ====
-    // adc1_get_value_2ch(adc1_value);
-    // status_data.vin = adc_to_vin(adc1_value[1]);
-    // status_data.set_cur_threshold = adc_to_set_cur_threshold(adc1_value[0]);
-    // printf("vin: %d, set_cur_threshold: %d\r\n", status_data.vin, status_data.set_cur_threshold);
-    // ==============
-
-    
 }
 
 void motor1_cur_and_motor2_cur_updata(void)
@@ -435,21 +359,8 @@ void motor1_cur_and_motor2_cur_updata(void)
    status_data.motor1_cur = adc_to_cur(adc2_value_sum[0] / ADC2_FILTER_TIMES);
    status_data.motor2_cur = adc_to_cur(adc2_value_sum[1] / ADC2_FILTER_TIMES);
 
-  //  printf("m1=%d,m2=%d\r\n", status_data.motor1_cur, status_data.motor2_cur);
-
-   // ==== test ====
-   // adc2_get_value_2ch(adc2_value);
-   // // status_data.motor1_cur = adc_to_cur(adc2_value[0]);
-   // // status_data.motor2_cur = adc_to_cur(adc2_value[1]);
-   // status_data.motor1_cur = (uint16_t)adc2_value[0];
-   // status_data.motor2_cur = (uint16_t)adc2_value[1];
-   // printf("m1=%d,m2=%d\r\n", status_data.motor1_cur, status_data.motor2_cur);
-   // ==============
 
 }
-
-
-
 
 bool adc1_get_value(uint32_t *value)
 {
@@ -653,6 +564,15 @@ bool is_contact3_trigger(void)
     }
 }
 
+/**
+ * @brief this function will convert adc value to current
+ *     adc value range: 0 ~ 4096
+ *    current range: 0 ~ 3300 mA
+ * 
+ * @param value 
+ * @return uint16_t 
+ */
+
 uint16_t adc_to_cur(uint16_t value)
 {
   uint16_t res = 0;
@@ -663,6 +583,17 @@ uint16_t adc_to_cur(uint16_t value)
 
   return res;
 }
+
+
+
+/**
+ * @brief this function will convert adc value to vin
+ *      adc value range: 0 ~ 4096
+ *     vin range: 1.4 ~ 73.1 V
+ * 
+ * @param value 
+ * @return uint16_t 
+ */
 
 uint16_t adc_to_vin(uint16_t value)
 {
@@ -678,6 +609,14 @@ uint16_t adc_to_vin(uint16_t value)
   }
   return res;
 }
+
+/**
+ * @brief this function will convert adc value to set current threshold
+ *       adc value range: 0 ~ 4096
+ *      set current threshold range: 2000 ~ 5000 mA
+ * @param value   adc value
+ * @return uint16_t 
+ */
 
 uint16_t adc_to_set_cur_threshold(uint16_t value)
 {
@@ -705,6 +644,11 @@ void debug_bypass_cur_monitor(void)
   status_data.motor2_cur = 10;
   status_data.set_cur_threshold = 100;
 }
+
+/**
+ * @brief this function will updata status_data
+ *        this function must be called in a loop and priority must be higher than ctrl_logic
+ */
 
 void status_updata(void)
 {
@@ -771,12 +715,8 @@ void status_updata(void)
     status_data.contact3_state = false;
   }
 
-    motor1_cur_and_motor2_cur_updata();
-    vin_and_set_cur_threshold_updata();
-
-    // debug_bypass_cur_monitor(); // for debug
-
-    // analog_value_updata();
+  motor1_cur_and_motor2_cur_updata();
+  vin_and_set_cur_threshold_updata();
 
 }
 

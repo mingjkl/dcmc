@@ -66,7 +66,9 @@
 #define CMD_FCN_LED1_OFF_SYMBOL "CMD:FCN_LED1_OFF\r\n"
 #define CMD_GET_MONITOR_DATA_SYMBOL "CMD:GET_MONITOR_DATA\r\n"
 
-enum work_mode_e work_mode = WORK_MODE_DEBUG_KEY;
+
+// enum work_mode_e work_mode = WORK_MODE_NORMAL;
+enum work_mode_e work_mode = WORK_MODE_DEBUG_UART;
 
 /* USER CODE END PM */
 
@@ -156,6 +158,13 @@ uint8_t command_match(char *pData)    // 指令匹配
     return 0;
   }
 }
+
+/**
+ * @brief this function is used to handle the command from uart in the work mode of debug.
+ *        when the command is matched, the function will return 1, otherwise return 0.
+ * 
+ * @return uint8_t 
+ */
 
 uint8_t uart_command_handle(void)     // 串口指令处理
 {
@@ -283,6 +292,13 @@ uint8_t uart_command_handle(void)     // 串口指令处理
     return 0;
     
 }
+
+
+/**
+ * @brief this function is used debug the key in the work mode of debug.
+ *       when the key is trigger, the function will change the state of the device.
+ * 
+ */
 
 void work_mode_debug_key(void)
 {
@@ -435,7 +451,7 @@ int main(void)
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
 
   /* creation of mainTask */
-  mainTaskHandle = osThreadNew(monitorTask, NULL, &mainTask_attributes);
+  mainTaskHandle = osThreadNew(monitorTask, NULL, &mainTask_attributes);    
 
   /* creation of debugTask */
   debugTaskHandle = osThreadNew(testTask, NULL, &debugTask_attributes);
@@ -756,12 +772,12 @@ void monitorTask(void *argument)
   {
     status_updata();
     
-    // printf("monitorTask\r\n");
+    if(work_mode == WORK_MODE_NORMAL)
+    {
+      motor_cur_monitor();
+      door_auto_action_monitor();
+    }
     
-    motor_cur_monitor();
-    // motor_fault_monitor();
-    door_auto_action_monitor();
-
     osDelay(1);
   }
   /* USER CODE END monitorTask */
@@ -781,8 +797,15 @@ void testTask(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    uart_command_handle();
-    // work_mode_debug_key();
+    
+    if (work_mode == WORK_MODE_DEBUG_KEY)
+    {
+      work_mode_debug_key();
+    }
+    else if (work_mode == WORK_MODE_DEBUG_UART)
+    {
+        uart_command_handle();
+    }
     osDelay(10);
   }
   /* USER CODE END testTask */
@@ -801,7 +824,11 @@ void logic_task(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    main_ctrl_logic();
+    if(work_mode == WORK_MODE_NORMAL)
+    {
+      main_ctrl_logic();
+    }
+    
     osDelay(1);
   }
   /* USER CODE END logic_task */

@@ -6,9 +6,15 @@
 #include "action.h"
 #include "log.h"
 
-#define EM_UNLOCK_TIME_MS 200
-#define DOOR_AUTO_CLOSE_TIME_MS 1800000 // 30min x 60s x 1000ms
-#define DOOR_AUTO_OPEN_TIME_MS 1800000 // 30min x 60s x 1000ms
+
+
+
+
+
+#define EM_UNLOCK_TIME_MS 200       // motor action delay time after em unlock, unit: ms
+
+#define MOTOR_RUN_TIMEOUT 15000     // a threshold to detect motor run timeout, unit: ms 
+#define AUTO_CLOSE_TIME 15     // time to auto close door, unit: s
 
 uint32_t front_door_auto_close_tick = 0;
 uint32_t rear_door_auto_close_tick = 0;
@@ -20,10 +26,6 @@ enum work_logic_mode_e work_logic_mode = WORK_LOGIC_MODE_INIT;
 
 struct motor_status_s front_motor = MOTOR_STATUS_DEFAULT;
 struct motor_status_s rear_motor = MOTOR_STATUS_DEFAULT;
-
-
-
-
 
 
 void front_motor_work_time_increase(void)
@@ -185,65 +187,48 @@ void rear_door_em_unlock(void)
 
 void front_door_open(void)
 {
-    // if (is_front_motor_working() == false 
-    //     || front_motor.cur_dir == MOTOR_DIRECTION_REVERSE
-    //     || front_motor.cur_dir == MOTOR_DIRECTION_STOP)
-    {
-        set_front_motor_cur_dir(MOTOR_DIRECTION_FORWARD);
-        set_front_motor_working(true);
-        front_motor_work_time_clear();
-        front_door_em_unlock();
-        osDelay(EM_UNLOCK_TIME_MS);
-        motor1_forward();
-        log_ctrl("front_door_open");
-    } 
+    set_front_motor_cur_dir(MOTOR_DIRECTION_FORWARD);
+    set_front_motor_working(true);
+    front_motor_work_time_clear();
+    front_door_em_unlock();
+    osDelay(EM_UNLOCK_TIME_MS);
+    motor1_forward();
+    log_ctrl("front_door_open");
 }
 
 void front_door_close(void)
 {
-    // if(is_front_motor_working() == false 
-    //     || front_motor.cur_dir == MOTOR_DIRECTION_FORWARD
-    //     || front_motor.cur_dir == MOTOR_DIRECTION_STOP)
-    {
-        set_front_motor_cur_dir(MOTOR_DIRECTION_REVERSE);
-        set_front_motor_working(true);
-        front_motor_work_time_clear();
-        motor1_reverse();
-        front_door_em_lock();
-        log_ctrl("front_door_close");
-    }
-    
+
+    set_front_motor_cur_dir(MOTOR_DIRECTION_REVERSE);
+    set_front_motor_working(true);
+    front_motor_work_time_clear();
+    motor1_reverse();
+    front_door_em_lock();
+    log_ctrl("front_door_close");
 }
 
 void rear_door_open(void)
 {
-    // if(is_front_motor_working() == false 
-    //     || rear_motor.cur_dir == MOTOR_DIRECTION_REVERSE
-    //     || rear_motor.cur_dir == MOTOR_DIRECTION_STOP)
-    {
-        set_front_motor_cur_dir(MOTOR_DIRECTION_FORWARD);
-        set_front_motor_working(true);
-        front_motor_work_time_clear();
-        front_door_em_unlock();
-        osDelay(EM_UNLOCK_TIME_MS);
-        motor2_forward();
-        log_ctrl("front_door_open");
-    }
+
+    set_front_motor_cur_dir(MOTOR_DIRECTION_FORWARD);
+    set_front_motor_working(true);
+    front_motor_work_time_clear();
+    front_door_em_unlock();
+    osDelay(EM_UNLOCK_TIME_MS);
+    motor2_forward();
+    log_ctrl("front_door_open");
 }
 
 void rear_door_close(void)
 {
-    // if(is_rear_motor_working() == false 
-    //     || rear_motor.cur_dir == MOTOR_DIRECTION_FORWARD
-    //     || rear_motor.cur_dir == MOTOR_DIRECTION_STOP)
-    {
-        set_rear_motor_cur_dir(MOTOR_DIRECTION_REVERSE);
-        set_rear_motor_working(true);
-        rear_motor_work_time_clear();
-        motor2_reverse();
-        rear_door_em_lock();
-        log_ctrl("rear_door_close");
-    }
+
+    set_rear_motor_cur_dir(MOTOR_DIRECTION_REVERSE);
+    set_rear_motor_working(true);
+    rear_motor_work_time_clear();
+    motor2_reverse();
+    rear_door_em_lock();
+    log_ctrl("rear_door_close");
+
 }
 
 void front_door_stop(void)
@@ -350,6 +335,12 @@ void rear_door_oc_unlock(void)
     rear_motor.is_oc_lock = false;
 }
 
+/**
+ * @brief This function is used to monitor motor current.
+ *       If motor current is greater than threshold, lock motor output and set fault output.
+ *      This function is called in 1ms task loop.
+ *      
+ */
 
 void motor_cur_monitor(void)
 {
@@ -358,9 +349,7 @@ void motor_cur_monitor(void)
 
     uint32_t threshold_cur = get_set_cur_threshold();
 
-    // printf("%d %d %d\r\n", front_motor_cur, rear_motor_cur, threshold_cur);
-
-    if(front_motor_cur > (threshold_cur - 1000))
+    if(front_motor_cur > threshold_cur)
     {
         front_door_oc_lock();
 
@@ -383,7 +372,7 @@ void motor_cur_monitor(void)
         }
     }
 
-    if(rear_motor_cur > (threshold_cur - 1000))
+    if(rear_motor_cur > threshold_cur)
     {
         rear_door_oc_lock(); 
         log_ctrl("rear_motor_cur > threshold_cur");
@@ -592,15 +581,22 @@ void motor_fault_monitor(void)
 }
 
 
-uint32_t auto_clock_tick_second = 0;
-uint32_t auto_action_tick = 0;
+uint32_t auto_clock_tick_second = 0;    //
+uint32_t auto_action_tick = 0;          //
+
+/**
+ * @brief This function is used to monitor door auto action.
+ *      If front door or rear door is open for 30min, system will close door automatically.
+ * 
+ * 
+ */
 
 void door_auto_action_monitor(void)
 {
 
     auto_action_tick++;
 
-    if (auto_action_tick == 25)
+    if (auto_action_tick == 25)     // this is 1s
     {
         auto_action_tick = 0;
 
@@ -616,13 +612,11 @@ void door_auto_action_monitor(void)
             auto_clock_tick_second = 0;
         }
 
-        if(auto_clock_tick_second == 10)
+        if(auto_clock_tick_second == AUTO_CLOSE_TIME)        
         {
             work_logic_mode = WORK_LOGIC_MODE_INIT;
             auto_clock_tick_second = 0;
         }
-        if(auto_clock_tick_second != 0)
-            printf("second %d\r\n", auto_clock_tick_second);
     }
 
     
@@ -632,6 +626,11 @@ void door_auto_action_monitor(void)
 uint32_t init_fail_retry_time = 0;
 uint32_t tick = 0;
 uint32_t init_fail_retry_delay_time = 10;
+
+/**
+ * @brief This function is used to control door open and close.
+ * 
+ */
 
 void main_ctrl_logic(void)
 {
@@ -712,7 +711,7 @@ void main_ctrl_logic(void)
     {
         log_ctrl("Wait Ready Mode");
         log_ctrl("work_logic_mode wait ready");
-        osDelay(15000);
+        osDelay(MOTOR_RUN_TIMEOUT);
         log_ctrl("work_logic_mode wait ready 5s finish");
     
 
