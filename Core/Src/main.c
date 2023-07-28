@@ -67,8 +67,8 @@
 #define CMD_GET_MONITOR_DATA_SYMBOL "CMD:GET_MONITOR_DATA\r\n"
 
 
-// enum work_mode_e work_mode = WORK_MODE_NORMAL;
-enum work_mode_e work_mode = WORK_MODE_DEBUG_UART;
+ enum work_mode_e work_mode = WORK_MODE_NORMAL;
+//enum work_mode_e work_mode = WORK_MODE_DEBUG_UART;
 
 /* USER CODE END PM */
 

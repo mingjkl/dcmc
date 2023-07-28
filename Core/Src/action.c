@@ -2,7 +2,7 @@
  * @Author: emmovo
  * @Date: 2023-07-19 02:37:50
  * @LastEditors: emmovo
- * @LastEditTime: 2023-07-24 20:40:25
+ * @LastEditTime: 2023-07-28 08:50:25
  * @FilePath: \firmware\Core\Src\action.c
  * @Description: 
  * 
@@ -613,7 +613,7 @@ uint16_t adc_to_vin(uint16_t value)
 /**
  * @brief this function will convert adc value to set current threshold
  *       adc value range: 0 ~ 4096
- *      set current threshold range: 2000 ~ 5000 mA
+ *      set current threshold range: 500 ~ 5000 mA
  * @param value   adc value
  * @return uint16_t 
  */
@@ -622,7 +622,8 @@ uint16_t adc_to_set_cur_threshold(uint16_t value)
 {
   uint16_t res = 0;
 
-  res = (((value * 11000 / 4096) - 1000) * 3 / 10) + 2000;
+  // res = (((value * 11000 / 4096) - 1000) * 3 / 10) + 2000;
+  res = (((value * 11000 / 4096) - 1000) * 45 / 100) + 500;
   return res;
 }
 

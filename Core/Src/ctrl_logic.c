@@ -14,7 +14,7 @@
 #define EM_UNLOCK_TIME_MS 200       // motor action delay time after em unlock, unit: ms
 
 #define MOTOR_RUN_TIMEOUT 15000     // a threshold to detect motor run timeout, unit: ms 
-#define AUTO_CLOSE_TIME 15     // time to auto close door, unit: s
+#define AUTO_CLOSE_TIME 1800     // time to auto close door, unit: s
 
 uint32_t front_door_auto_close_tick = 0;
 uint32_t rear_door_auto_close_tick = 0;
@@ -830,8 +830,6 @@ void main_ctrl_logic(void)
                     }
                 }
             }
-            
-            
         }
         else
         {
