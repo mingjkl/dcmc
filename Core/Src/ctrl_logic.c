@@ -13,7 +13,7 @@
 
 #define EM_UNLOCK_TIME_MS 200       // motor action delay time after em unlock, unit: ms
 
-#define MOTOR_RUN_TIMEOUT 15000     // a threshold to detect motor run timeout, unit: ms 
+#define MOTOR_RUN_TIMEOUT 15     // a threshold to detect motor run timeout, unit: s 
 #define AUTO_CLOSE_TIME 1800     // time to auto close door, unit: s
 
 uint32_t front_door_auto_close_tick = 0;
@@ -630,8 +630,64 @@ void door_auto_action_monitor(void)
             auto_clock_tick_second = 0;
         }
     }
+}
 
-    
+/**
+ * @brief This function is used to monitor wait ready mode timeout.
+ * 
+ */
+
+uint32_t wait_ready_mode_timeout_tick = 0;
+uint32_t wait_ready_mode_timeout_tick_second = 0;
+
+void wait_ready_mode_timeout_tick_clear(void)
+{
+    wait_ready_mode_timeout_tick = 0;
+    wait_ready_mode_timeout_tick_second = 0;
+}
+
+void wait_ready_mode_timeout_monitor(void)
+{
+    if(work_logic_mode == WORK_LOGIC_MODE_WAIT_READY)
+    {
+        wait_ready_mode_timeout_tick++;
+        if(wait_ready_mode_timeout_tick == 25)
+        {
+            wait_ready_mode_timeout_tick = 0;
+            wait_ready_mode_timeout_tick_second++;
+            if(wait_ready_mode_timeout_tick_second == MOTOR_RUN_TIMEOUT)
+            {
+                
+                wait_ready_mode_timeout_tick_second = 0;
+                log_ctrl("work_logic_mode wait ready 15s finish");
+
+                if(is_acd_contact_connect() == true)
+                {
+                    if(is_front_door_contact_connect() == true
+                        && is_rear_door_contact_connect() == true)
+                        {
+
+                        }
+                        else
+                        {
+                            work_logic_mode = WORK_LOGIC_MODE_INIT_FAIL;
+                        }
+                }
+                else
+                {
+                    if(is_front_door_contact_connect() == false
+                        && is_rear_door_contact_connect() == false)
+                        {
+
+                        }
+                        else
+                        {
+                            work_logic_mode = WORK_LOGIC_MODE_INIT_FAIL;
+                        }
+                }
+            }
+        }
+    }
 }
 
 
@@ -656,6 +712,9 @@ void main_ctrl_logic(void)
         if(is_acd_contact_connect() == true)
         {
             log_ctrl("air conditioner contactor is connected");
+
+            front_door_close();
+            rear_door_close();
             
             if((is_front_door_contact_connect() == true) && (is_rear_door_contact_connect() == true))
             {
@@ -668,14 +727,12 @@ void main_ctrl_logic(void)
                 if(is_front_door_contact_connect() == false)
                 {
                     log_ctrl("front door contact is not connected");
-                    front_door_close();
                     log_ctrl("front door close");
                 }
 
                 if(is_rear_door_contact_connect() == false)
                 {
                     log_ctrl("rear door contact is not connected");
-                    rear_door_close();
                     log_ctrl("rear door close");
                 }
 
@@ -689,6 +746,9 @@ void main_ctrl_logic(void)
             log_ctrl("air conditioner contactor is not connected");
             
 
+            front_door_open();
+            rear_door_open();
+
             if((is_front_door_contact_connect() == false) && (is_rear_door_contact_connect() == false))
             {
                 log_ctrl("front door and rear door is open");
@@ -700,14 +760,12 @@ void main_ctrl_logic(void)
                 if(is_front_door_contact_connect() == true)
                 {
                     log_ctrl("front door contact is connected");
-                    front_door_open();
                     log_ctrl("front door open");
                 }
 
                 if(is_rear_door_contact_connect() == true)
                 {
                     log_ctrl("rear door contact is connected");
-                    rear_door_open();
                     log_ctrl("rear door open");
                 }
 
@@ -721,11 +779,6 @@ void main_ctrl_logic(void)
 
     if(work_logic_mode == WORK_LOGIC_MODE_WAIT_READY)
     {
-        log_ctrl("Wait Ready Mode");
-        log_ctrl("work_logic_mode wait ready");
-        osDelay(MOTOR_RUN_TIMEOUT);
-        log_ctrl("work_logic_mode wait ready 15s finish");
-    
 
         if(is_acd_contact_connect() == true)
         {
@@ -735,10 +788,8 @@ void main_ctrl_logic(void)
                     log_ctrl("front door and rear door is closed");
                     work_logic_mode = WORK_LOGIC_MODE_NORMAL;
                     log_ctrl("work_logic_mode to normal");
-                }
-                else
-                {
-                    work_logic_mode = WORK_LOGIC_MODE_INIT_FAIL;
+
+                    wait_ready_mode_timeout_tick_clear();
                 }
         }
         else
@@ -749,10 +800,8 @@ void main_ctrl_logic(void)
                     log_ctrl("front door and rear door is open");
                     work_logic_mode = WORK_LOGIC_MODE_NORMAL;
                     log_ctrl("work_logic_mode to normal");
-                }
-                else
-                {
-                    work_logic_mode = WORK_LOGIC_MODE_INIT_FAIL;
+
+                    wait_ready_mode_timeout_tick_clear();
                 }
         }
     }

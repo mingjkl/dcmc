@@ -67,4 +67,5 @@ void motor_cur_monitor(void);
 void motor_fault_monitor(void);
 void main_ctrl_logic(void);
 void door_auto_action_monitor(void);
+void wait_ready_mode_timeout_monitor(void);
 #endif
