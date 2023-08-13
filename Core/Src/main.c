@@ -78,6 +78,7 @@ ADC_HandleTypeDef hadc2;
 
 UART_HandleTypeDef huart1;
 
+
 /* Definitions for defaultTask */
 osThreadId_t defaultTaskHandle;
 const osThreadAttr_t defaultTask_attributes = {

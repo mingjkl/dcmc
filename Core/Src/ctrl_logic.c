@@ -207,26 +207,38 @@ void front_door_close(void)
     log_ctrl("front_door_close");
 }
 
+
+/**
+ * @brief This function is used to open rear door.
+ *     It will set motor direction, start motor, unlock em lock, and set motor working flag.
+ * 
+ */
 void rear_door_open(void)
 {
 
-    set_front_motor_cur_dir(MOTOR_DIRECTION_FORWARD);
-    set_front_motor_working(true);
-    front_motor_work_time_clear();
-    front_door_em_unlock();
-    osDelay(EM_UNLOCK_TIME_MS);
-    motor2_forward();
+    set_rear_motor_cur_dir(MOTOR_DIRECTION_FORWARD);       // set motor direction
+    set_rear_motor_working(true);                          // set motor working flag
+    rear_motor_work_time_clear();                          // clear motor working time
+    rear_door_em_unlock();                                 // unlock em lock
+    osDelay(EM_UNLOCK_TIME_MS);     
+    motor2_forward();                                       // start motor
     log_ctrl("front_door_open");
 }
+
+
+/**
+ * @brief This function is used to close rear door.
+ * 
+ */
 
 void rear_door_close(void)
 {
 
-    set_rear_motor_cur_dir(MOTOR_DIRECTION_REVERSE);
-    set_rear_motor_working(true);
-    rear_motor_work_time_clear();
-    motor2_reverse();
-    rear_door_em_lock();
+    set_rear_motor_cur_dir(MOTOR_DIRECTION_REVERSE);    // set motor direction
+    set_rear_motor_working(true);                       // set motor working flag
+    rear_motor_work_time_clear();                       // clear motor working time
+    motor2_reverse();                                   // start motor
+    rear_door_em_lock();                                // lock em lock
     log_ctrl("rear_door_close");
 
 }
@@ -712,7 +724,7 @@ void main_ctrl_logic(void)
         log_ctrl("Wait Ready Mode");
         log_ctrl("work_logic_mode wait ready");
         osDelay(MOTOR_RUN_TIMEOUT);
-        log_ctrl("work_logic_mode wait ready 5s finish");
+        log_ctrl("work_logic_mode wait ready 15s finish");
     
 
         if(is_acd_contact_connect() == true)
@@ -738,6 +750,7 @@ void main_ctrl_logic(void)
                     work_logic_mode = WORK_LOGIC_MODE_NORMAL;
                     log_ctrl("work_logic_mode to normal");
                 }
+                else
                 {
                     work_logic_mode = WORK_LOGIC_MODE_INIT_FAIL;
                 }
