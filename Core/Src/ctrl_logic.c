@@ -853,7 +853,8 @@ void main_ctrl_logic(void)
                 }
                 else
                 {
-                    if(is_front_door_contact_connect() == true)
+                    if((is_front_door_contact_connect() == true)
+                        || (get_front_motor_cur_dir() == MOTOR_DIRECTION_REVERSE))
                     {
                         front_door_open();
                     }
@@ -882,7 +883,8 @@ void main_ctrl_logic(void)
                 }
                 else
                 {
-                    if(is_rear_door_contact_connect() == true)
+                    if((is_rear_door_contact_connect() == true)
+                        || (get_rear_motor_cur_dir() == MOTOR_DIRECTION_REVERSE))
                     {
                         rear_door_open();
                     }
