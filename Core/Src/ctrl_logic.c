@@ -382,6 +382,11 @@ void motor_cur_monitor(void)
         {
             fault_out_set(1);
         }
+
+        if(work_logic_mode == WORK_LOGIC_AIRC_DISCONN)
+        {
+            work_logic_mode = WORK_LOGIC_MODE_INIT_FAIL;
+        }
     }
 
     if(rear_motor_cur > threshold_cur)
@@ -402,6 +407,11 @@ void motor_cur_monitor(void)
         if(work_logic_mode == WORK_LOGIC_MODE_NORMAL)
         {
             fault_out_set(1);
+        }
+
+        if(work_logic_mode == WORK_LOGIC_AIRC_DISCONN)
+        {
+            work_logic_mode = WORK_LOGIC_MODE_INIT_FAIL;
         }
     }
 }
@@ -700,109 +710,310 @@ uint32_t init_fail_retry_delay_time = 10;
  * 
  */
 
-void main_ctrl_logic(void)
-{
-    uint32_t i = 0;
+// void main_ctrl_logic(void)
+// {
+//     uint32_t i = 0;
 
-    if(work_logic_mode == WORK_LOGIC_MODE_INIT)
-    {
-        log_ctrl("Init Mode");
-        log_ctrl("work_logic_mode init");
+//     if(work_logic_mode == WORK_LOGIC_MODE_INIT)
+//     {
+//         log_ctrl("Init Mode");
+//         log_ctrl("work_logic_mode init");
 
-        if(is_acd_contact_connect() == true)
-        {
-            log_ctrl("air conditioner contactor is connected");
+//         if(is_acd_contact_connect() == true)
+//         {
+//             log_ctrl("air conditioner contactor is connected");
 
-            front_door_close();
-            rear_door_close();
+//             front_door_close();
+//             rear_door_close();
             
-            if((is_front_door_contact_connect() == true) && (is_rear_door_contact_connect() == true))
-            {
-                log_ctrl("front door and rear door is closed");
-                work_logic_mode = WORK_LOGIC_MODE_NORMAL;
-                log_ctrl("work_logic_mode init to normal");
-            }
-            else
-            {
-                if(is_front_door_contact_connect() == false)
-                {
-                    log_ctrl("front door contact is not connected");
-                    log_ctrl("front door close");
-                }
+//             if((is_front_door_contact_connect() == true) && (is_rear_door_contact_connect() == true))
+//             {
+//                 log_ctrl("front door and rear door is closed");
+//                 work_logic_mode = WORK_LOGIC_MODE_NORMAL;
+//                 log_ctrl("work_logic_mode init to normal");
+//             }
+//             else
+//             {
+//                 if(is_front_door_contact_connect() == false)
+//                 {
+//                     log_ctrl("front door contact is not connected");
+//                     log_ctrl("front door close");
+//                 }
 
-                if(is_rear_door_contact_connect() == false)
-                {
-                    log_ctrl("rear door contact is not connected");
-                    log_ctrl("rear door close");
-                }
+//                 if(is_rear_door_contact_connect() == false)
+//                 {
+//                     log_ctrl("rear door contact is not connected");
+//                     log_ctrl("rear door close");
+//                 }
 
-                work_logic_mode = WORK_LOGIC_MODE_WAIT_READY;
-            }
+//                 work_logic_mode = WORK_LOGIC_MODE_WAIT_READY;
+//             }
 
             
-        }
-        else
-        {
-            log_ctrl("air conditioner contactor is not connected");
+//         }
+//         else
+//         {
+//             log_ctrl("air conditioner contactor is not connected");
             
 
-            front_door_open();
-            rear_door_open();
+//             front_door_open();
+//             rear_door_open();
 
-            if((is_front_door_contact_connect() == false) && (is_rear_door_contact_connect() == false))
-            {
-                log_ctrl("front door and rear door is open");
-                work_logic_mode = WORK_LOGIC_MODE_NORMAL;
-                log_ctrl("work_logic_mode init to normal");
-            }
-            else
-            {
-                if(is_front_door_contact_connect() == true)
-                {
-                    log_ctrl("front door contact is connected");
-                    log_ctrl("front door open");
-                }
+//             if((is_front_door_contact_connect() == false) && (is_rear_door_contact_connect() == false))
+//             {
+//                 log_ctrl("front door and rear door is open");
+//                 work_logic_mode = WORK_LOGIC_MODE_NORMAL;
+//                 log_ctrl("work_logic_mode init to normal");
+//             }
+//             else
+//             {
+//                 if(is_front_door_contact_connect() == true)
+//                 {
+//                     log_ctrl("front door contact is connected");
+//                     log_ctrl("front door open");
+//                 }
 
-                if(is_rear_door_contact_connect() == true)
-                {
-                    log_ctrl("rear door contact is connected");
-                    log_ctrl("rear door open");
-                }
+//                 if(is_rear_door_contact_connect() == true)
+//                 {
+//                     log_ctrl("rear door contact is connected");
+//                     log_ctrl("rear door open");
+//                 }
 
-                work_logic_mode = WORK_LOGIC_MODE_WAIT_READY;
-            }
-        }
+//                 work_logic_mode = WORK_LOGIC_MODE_WAIT_READY;
+//             }
+//         }
 
        
 
-    }
+//     }
 
-    if(work_logic_mode == WORK_LOGIC_MODE_WAIT_READY)
+//     if(work_logic_mode == WORK_LOGIC_MODE_WAIT_READY)
+//     {
+
+//         if(is_acd_contact_connect() == true)
+//         {
+//             if(is_front_door_contact_connect() == true
+//                 && is_rear_door_contact_connect() == true)
+//                 {
+//                     log_ctrl("front door and rear door is closed");
+//                     work_logic_mode = WORK_LOGIC_MODE_NORMAL;
+//                     log_ctrl("work_logic_mode to normal");
+
+//                     wait_ready_mode_timeout_tick_clear();
+//                 }
+//         }
+//         else
+//         {
+//             if(is_front_door_contact_connect() == false
+//                 && is_rear_door_contact_connect() == false)
+//                 {
+//                     log_ctrl("front door and rear door is open");
+//                     work_logic_mode = WORK_LOGIC_MODE_NORMAL;
+//                     log_ctrl("work_logic_mode to normal");
+
+//                     wait_ready_mode_timeout_tick_clear();
+//                 }
+//         }
+//     }
+
+//     if(work_logic_mode == WORK_LOGIC_MODE_INIT_FAIL)
+//     {
+//         log_ctrl("Init Fail Mode");
+//         init_fail_retry_time++;
+//         if(init_fail_retry_time == 3)
+//         {
+//             log_ctrl("init fail retry 3 times, enter normal mode");
+//             fault_out_set(1);
+//             work_logic_mode = WORK_LOGIC_MODE_ERROR;
+
+//         }
+//         else
+//         {
+//             log_ctrl("init fail, retry");
+            
+//             for(i = 0; i < init_fail_retry_delay_time; i++)
+//             {
+//                 osDelay(1000);
+//             }
+//             work_logic_mode = WORK_LOGIC_MODE_INIT;
+//         }
+        
+//     }
+
+//     if(work_logic_mode == WORK_LOGIC_MODE_NORMAL)
+//     {
+//         log_ctrl("[Normal Mode]");
+//         if(is_acd_contact_connect() == true)
+//         {
+//             if(is_front_key_interface_change() == true)
+//             {
+//                 if(is_front_door_oc_lock() == true)
+//                 {
+//                     front_door_oc_unlock();
+//                     fault_out_set(0);
+//                     if(get_front_motor_unlock_dir() == MOTOR_DIRECTION_FORWARD)
+//                     {
+//                         front_door_open();
+//                     }
+//                     else if(get_front_motor_unlock_dir() == MOTOR_DIRECTION_REVERSE)
+//                     {
+//                         front_door_close();
+//                     }
+
+//                 }
+//                 else
+//                 {
+//                     if((is_front_door_contact_connect() == true)
+//                         || (get_front_motor_cur_dir() == MOTOR_DIRECTION_REVERSE))
+//                     {
+//                         front_door_open();
+//                     }
+//                     else
+//                     {
+//                         front_door_close();
+//                     }
+//                 }
+//             }
+
+//             if(is_rear_key_interface_change() == true)
+//             {
+//                 if(is_rear_door_oc_lock() == true)
+//                 {
+//                     rear_door_oc_unlock();
+//                     fault_out_set(0);
+//                     if(get_rear_motor_unlock_dir() == MOTOR_DIRECTION_FORWARD)
+//                     {
+//                         rear_door_open();
+//                     }
+//                     else if(get_rear_motor_unlock_dir() == MOTOR_DIRECTION_REVERSE)
+//                     {
+//                         rear_door_close();
+//                     }
+
+//                 }
+//                 else
+//                 {
+//                     if((is_rear_door_contact_connect() == true)
+//                         || (get_rear_motor_cur_dir() == MOTOR_DIRECTION_REVERSE))
+//                     {
+//                         rear_door_open();
+//                     }
+//                     else
+//                     {
+//                         rear_door_close();
+//                     }
+//                 }
+//             }
+//         }
+//         else
+//         {
+//             log_ctrl("air conditioner contactor is not connected");
+//             work_logic_mode = WORK_LOGIC_MODE_INIT;
+//         }
+//     }
+// }
+
+
+void main_ctrl_logic(void)
+{
+
+    uint32_t i = 0;
+    
+    if(work_logic_mode == WORK_LOGIC_MODE_INIT)
     {
-
         if(is_acd_contact_connect() == true)
         {
-            if(is_front_door_contact_connect() == true
-                && is_rear_door_contact_connect() == true)
-                {
-                    log_ctrl("front door and rear door is closed");
-                    work_logic_mode = WORK_LOGIC_MODE_NORMAL;
-                    log_ctrl("work_logic_mode to normal");
-
-                    wait_ready_mode_timeout_tick_clear();
-                }
+            front_door_close();
+            rear_door_close();
         }
         else
         {
-            if(is_front_door_contact_connect() == false
-                && is_rear_door_contact_connect() == false)
-                {
-                    log_ctrl("front door and rear door is open");
-                    work_logic_mode = WORK_LOGIC_MODE_NORMAL;
-                    log_ctrl("work_logic_mode to normal");
+            front_door_open();
+            rear_door_open();
+        }
 
-                    wait_ready_mode_timeout_tick_clear();
+        work_logic_mode = WORK_LOGIC_MODE_NORMAL;
+    }
+
+    if(work_logic_mode == WORK_LOGIC_MODE_NORMAL)
+    {
+        if(is_acd_contact_connect() == false)
+        {
+            front_door_open();
+            rear_door_open();
+
+            work_logic_mode = WORK_LOGIC_AIRC_DISCONN;
+        }  
+        else
+        {
+            if(is_front_key_interface_change() == true)
+            {
+                if(is_front_door_oc_lock() == true)
+                {
+                    front_door_oc_unlock();
+                    fault_out_set(0);
+                    if(get_front_motor_unlock_dir() == MOTOR_DIRECTION_FORWARD)
+                    {
+                        front_door_open();
+                    }
+                    else if(get_front_motor_unlock_dir() == MOTOR_DIRECTION_REVERSE)
+                    {
+                        front_door_close();
+                    }
+
                 }
+                else
+                {
+                    if(get_front_motor_cur_dir() == MOTOR_DIRECTION_FORWARD)
+                    {
+                        front_door_close();
+                    }
+                    else if(get_front_motor_cur_dir() == MOTOR_DIRECTION_REVERSE)
+                    {
+                        front_door_open();
+                    }
+                }
+            }
+
+            if(is_rear_key_interface_change() == true)
+            {
+                if(is_rear_door_oc_lock() == true)
+                {
+                    rear_door_oc_unlock();
+                    fault_out_set(0);
+                    if(get_rear_motor_unlock_dir() == MOTOR_DIRECTION_FORWARD)
+                    {
+                        rear_door_open();
+                    }
+                    else if(get_rear_motor_unlock_dir() == MOTOR_DIRECTION_REVERSE)
+                    {
+                        rear_door_close();
+                    }
+
+                }
+                else
+                {
+                    if(get_rear_motor_cur_dir() == MOTOR_DIRECTION_FORWARD)
+                    {
+                        rear_door_close();
+                    }
+                    else if(get_rear_motor_cur_dir() == MOTOR_DIRECTION_REVERSE)
+                    {
+                        rear_door_open();
+                    }
+                }
+            }
+        }
+    }
+
+    if(work_logic_mode == WORK_LOGIC_AIRC_DISCONN)
+    {
+        if(is_acd_contact_connect() == true)
+        {
+            front_door_close();
+            rear_door_close();
+
+            work_logic_mode = WORK_LOGIC_MODE_NORMAL;
         }
     }
 
@@ -828,77 +1039,5 @@ void main_ctrl_logic(void)
             work_logic_mode = WORK_LOGIC_MODE_INIT;
         }
         
-    }
-
-    if(work_logic_mode == WORK_LOGIC_MODE_NORMAL)
-    {
-        log_ctrl("[Normal Mode]");
-        if(is_acd_contact_connect() == true)
-        {
-            if(is_front_key_interface_change() == true)
-            {
-                if(is_front_door_oc_lock() == true)
-                {
-                    front_door_oc_unlock();
-                    fault_out_set(0);
-                    if(get_front_motor_unlock_dir() == MOTOR_DIRECTION_FORWARD)
-                    {
-                        front_door_open();
-                    }
-                    else if(get_front_motor_unlock_dir() == MOTOR_DIRECTION_REVERSE)
-                    {
-                        front_door_close();
-                    }
-
-                }
-                else
-                {
-                    if((is_front_door_contact_connect() == true)
-                        || (get_front_motor_cur_dir() == MOTOR_DIRECTION_REVERSE))
-                    {
-                        front_door_open();
-                    }
-                    else
-                    {
-                        front_door_close();
-                    }
-                }
-            }
-
-            if(is_rear_key_interface_change() == true)
-            {
-                if(is_rear_door_oc_lock() == true)
-                {
-                    rear_door_oc_unlock();
-                    fault_out_set(0);
-                    if(get_rear_motor_unlock_dir() == MOTOR_DIRECTION_FORWARD)
-                    {
-                        rear_door_open();
-                    }
-                    else if(get_rear_motor_unlock_dir() == MOTOR_DIRECTION_REVERSE)
-                    {
-                        rear_door_close();
-                    }
-
-                }
-                else
-                {
-                    if((is_rear_door_contact_connect() == true)
-                        || (get_rear_motor_cur_dir() == MOTOR_DIRECTION_REVERSE))
-                    {
-                        rear_door_open();
-                    }
-                    else
-                    {
-                        rear_door_close();
-                    }
-                }
-            }
-        }
-        else
-        {
-            log_ctrl("air conditioner contactor is not connected");
-            work_logic_mode = WORK_LOGIC_MODE_INIT;
-        }
     }
 }

@@ -777,7 +777,7 @@ void monitorTask(void *argument)
     {
       motor_cur_monitor();
       door_auto_action_monitor();
-      wait_ready_mode_timeout_monitor();
+      // wait_ready_mode_timeout_monitor();
     }
     
     osDelay(1);

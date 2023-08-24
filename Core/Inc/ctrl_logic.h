@@ -2,7 +2,7 @@
  * @Author: emmovo
  * @Date: 2023-07-22 13:19:56
  * @LastEditors: emmovo
- * @LastEditTime: 2023-07-24 14:56:00
+ * @LastEditTime: 2023-08-24 15:24:06
  * @FilePath: \firmware\Core\Inc\ctrl_logic.h
  * @Description: 
  * 
@@ -47,6 +47,7 @@ enum work_logic_mode_e
     WORK_LOGIC_MODE_INIT_FAIL,
     WORK_LOGIC_MODE_ERROR,
     WORK_LOGIC_MODE_NORMAL,   // normal mode, system will enter this mode after init
+    WORK_LOGIC_AIRC_DISCONN,    // air conditioner disconnect
 };
 
 struct motor_status_s
