@@ -3,7 +3,7 @@
 <title>Static Call Graph - [DCMC\DCMC.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image DCMC\DCMC.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060750: Last Updated: Thu Aug 24 16:28:38 2023
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060750: Last Updated: Tue Aug 29 15:52:25 2023
 <BR><P>
 <H3>Maximum Stack Usage =        256 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -833,7 +833,7 @@ Global Symbols
 <BR>[Address Reference Count : 1]<UL><LI> printf1.o(i.__0printf$1)
 </UL>
 <P><STRONG><a name="[92]"></a>front_door_close</STRONG> (Thumb, 34 bytes, Stack size 8 bytes, ctrl_logic.o(i.front_door_close))
-<BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = front_door_close &rArr; motor1_reverse &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
+<BR><BR>[Stack]<UL><LI>Max Depth = 96<LI>Call Chain = front_door_close &rArr; motor1_reverse &rArr; motor1_stop &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
 </UL>
 <BR>[Calls]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor1_reverse
 <LI><a href="#[98]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;log_ctrl
@@ -864,7 +864,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[9a]"></a>front_door_oc_lock</STRONG> (Thumb, 14 bytes, Stack size 8 bytes, ctrl_logic.o(i.front_door_oc_lock))
-<BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = front_door_oc_lock &rArr; motor1_stop
+<BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = front_door_oc_lock &rArr; motor1_stop &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
 </UL>
 <BR>[Calls]<UL><LI><a href="#[9b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor1_stop
 </UL>
@@ -876,7 +876,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[9c]"></a>front_door_open</STRONG> (Thumb, 40 bytes, Stack size 8 bytes, ctrl_logic.o(i.front_door_open))
-<BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = front_door_open &rArr; motor1_forward &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
+<BR><BR>[Stack]<UL><LI>Max Depth = 96<LI>Call Chain = front_door_open &rArr; motor1_forward &rArr; motor1_stop &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
 </UL>
 <BR>[Calls]<UL><LI><a href="#[78]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osDelay
 <LI><a href="#[9d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor1_forward
@@ -1247,7 +1247,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[9d]"></a>motor1_forward</STRONG> (Thumb, 40 bytes, Stack size 8 bytes, action.o(i.motor1_forward))
-<BR><BR>[Stack]<UL><LI>Max Depth = 80<LI>Call Chain = motor1_forward &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
+<BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = motor1_forward &rArr; motor1_stop &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
 </UL>
 <BR>[Calls]<UL><LI><a href="#[78]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osDelay
 <LI><a href="#[8d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;log_action
@@ -1260,7 +1260,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[96]"></a>motor1_reverse</STRONG> (Thumb, 40 bytes, Stack size 8 bytes, action.o(i.motor1_reverse))
-<BR><BR>[Stack]<UL><LI>Max Depth = 80<LI>Call Chain = motor1_reverse &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
+<BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = motor1_reverse &rArr; motor1_stop &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
 </UL>
 <BR>[Calls]<UL><LI><a href="#[78]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osDelay
 <LI><a href="#[8d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;log_action
@@ -1272,10 +1272,11 @@ Global Symbols
 <LI><a href="#[92]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;front_door_close
 </UL>
 
-<P><STRONG><a name="[9b]"></a>motor1_stop</STRONG> (Thumb, 24 bytes, Stack size 8 bytes, action.o(i.motor1_stop))
-<BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = motor1_stop
+<P><STRONG><a name="[9b]"></a>motor1_stop</STRONG> (Thumb, 50 bytes, Stack size 8 bytes, action.o(i.motor1_stop))
+<BR><BR>[Stack]<UL><LI>Max Depth = 80<LI>Call Chain = motor1_stop &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
 </UL>
-<BR>[Calls]<UL><LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_WritePin
+<BR>[Calls]<UL><LI><a href="#[78]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osDelay
+<LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_WritePin
 </UL>
 <BR>[Called By]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor1_reverse
 <LI><a href="#[9d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor1_forward
@@ -1284,7 +1285,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[c5]"></a>motor2_forward</STRONG> (Thumb, 40 bytes, Stack size 8 bytes, action.o(i.motor2_forward))
-<BR><BR>[Stack]<UL><LI>Max Depth = 80<LI>Call Chain = motor2_forward &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
+<BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = motor2_forward &rArr; motor2_stop &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
 </UL>
 <BR>[Calls]<UL><LI><a href="#[78]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osDelay
 <LI><a href="#[8d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;log_action
@@ -1297,7 +1298,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[c7]"></a>motor2_reverse</STRONG> (Thumb, 40 bytes, Stack size 8 bytes, action.o(i.motor2_reverse))
-<BR><BR>[Stack]<UL><LI>Max Depth = 80<LI>Call Chain = motor2_reverse &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
+<BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = motor2_reverse &rArr; motor2_stop &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
 </UL>
 <BR>[Calls]<UL><LI><a href="#[78]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osDelay
 <LI><a href="#[8d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;log_action
@@ -1309,10 +1310,11 @@ Global Symbols
 <LI><a href="#[b5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;rear_door_close
 </UL>
 
-<P><STRONG><a name="[c6]"></a>motor2_stop</STRONG> (Thumb, 24 bytes, Stack size 8 bytes, action.o(i.motor2_stop))
-<BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = motor2_stop
+<P><STRONG><a name="[c6]"></a>motor2_stop</STRONG> (Thumb, 50 bytes, Stack size 8 bytes, action.o(i.motor2_stop))
+<BR><BR>[Stack]<UL><LI>Max Depth = 80<LI>Call Chain = motor2_stop &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
 </UL>
-<BR>[Calls]<UL><LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_WritePin
+<BR>[Calls]<UL><LI><a href="#[78]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osDelay
+<LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_WritePin
 </UL>
 <BR>[Called By]<UL><LI><a href="#[c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor2_reverse
 <LI><a href="#[c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor2_forward
@@ -1321,7 +1323,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[c1]"></a>motor_cur_monitor</STRONG> (Thumb, 170 bytes, Stack size 16 bytes, ctrl_logic.o(i.motor_cur_monitor))
-<BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = motor_cur_monitor &rArr; rear_door_oc_lock &rArr; motor2_stop
+<BR><BR>[Stack]<UL><LI>Max Depth = 104<LI>Call Chain = motor_cur_monitor &rArr; rear_door_oc_lock &rArr; motor2_stop &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
 </UL>
 <BR>[Calls]<UL><LI><a href="#[ca]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;get_set_cur_threshold
 <LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;get_motor2_cur
@@ -1347,8 +1349,10 @@ Global Symbols
 <LI><a href="#[d1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskDelay
 </UL>
 <BR>[Called By]<UL><LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vin_and_set_cur_threshold_updata
+<LI><a href="#[c6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor2_stop
 <LI><a href="#[c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor2_reverse
 <LI><a href="#[c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor2_forward
+<LI><a href="#[9b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor1_stop
 <LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor1_reverse
 <LI><a href="#[9d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor1_forward
 <LI><a href="#[c3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor1_cur_and_motor2_cur_updata
@@ -1411,7 +1415,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[b5]"></a>rear_door_close</STRONG> (Thumb, 34 bytes, Stack size 8 bytes, ctrl_logic.o(i.rear_door_close))
-<BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = rear_door_close &rArr; motor2_reverse &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
+<BR><BR>[Stack]<UL><LI>Max Depth = 96<LI>Call Chain = rear_door_close &rArr; motor2_reverse &rArr; motor2_stop &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
 </UL>
 <BR>[Calls]<UL><LI><a href="#[c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor2_reverse
 <LI><a href="#[98]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;log_ctrl
@@ -1442,7 +1446,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[cc]"></a>rear_door_oc_lock</STRONG> (Thumb, 14 bytes, Stack size 8 bytes, ctrl_logic.o(i.rear_door_oc_lock))
-<BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = rear_door_oc_lock &rArr; motor2_stop
+<BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = rear_door_oc_lock &rArr; motor2_stop &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
 </UL>
 <BR>[Calls]<UL><LI><a href="#[c6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor2_stop
 </UL>
@@ -1454,7 +1458,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[b6]"></a>rear_door_open</STRONG> (Thumb, 40 bytes, Stack size 8 bytes, ctrl_logic.o(i.rear_door_open))
-<BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = rear_door_open &rArr; motor2_forward &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
+<BR><BR>[Stack]<UL><LI>Max Depth = 96<LI>Call Chain = rear_door_open &rArr; motor2_forward &rArr; motor2_stop &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
 </UL>
 <BR>[Calls]<UL><LI><a href="#[78]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osDelay
 <LI><a href="#[c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor2_forward
@@ -1535,7 +1539,7 @@ Global Symbols
 <BR>[Address Reference Count : 1]<UL><LI> main.o(i.main)
 </UL>
 <P><STRONG><a name="[109]"></a>uart_command_handle</STRONG> (Thumb, 448 bytes, Stack size 8 bytes, main.o(i.uart_command_handle))
-<BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = uart_command_handle &rArr; motor2_reverse &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
+<BR><BR>[Stack]<UL><LI>Max Depth = 96<LI>Call Chain = uart_command_handle &rArr; motor2_reverse &rArr; motor2_stop &rArr; osDelay &rArr; vTaskDelay &rArr; xTaskResumeAll &rArr; xTaskIncrementTick
 </UL>
 <BR>[Calls]<UL><LI><a href="#[c6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor2_stop
 <LI><a href="#[c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;motor2_reverse

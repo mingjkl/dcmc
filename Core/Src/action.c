@@ -13,7 +13,7 @@
 #include "main.h"
 #include "log.h"
 
-#define MOTOR_BRAKE_TIME_MS 100     // motor brake time, unit: ms
+#define MOTOR_BRAKE_TIME_MS 200     // motor brake time, unit: ms
 
 #define IO_LEVEL_FILT_WAIT_TIME_MS 1    // io level filter wait time, unit: ms
 #define IO_LEVEL_FILT_TIMES 5           // io level filter times
@@ -137,6 +137,9 @@ void fault_out_set(uint8_t state)
 
 void motor1_stop(void)
 {
+	HAL_GPIO_WritePin(M1_IN1_GPIO_Port, M1_IN1_Pin, GPIO_PIN_SET);
+	HAL_GPIO_WritePin(M1_IN2_GPIO_Port, M1_IN2_Pin, GPIO_PIN_SET);
+	osDelay(MOTOR_BRAKE_TIME_MS);
   HAL_GPIO_WritePin(M1_IN1_GPIO_Port, M1_IN1_Pin, GPIO_PIN_RESET);
   HAL_GPIO_WritePin(M1_IN2_GPIO_Port, M1_IN2_Pin, GPIO_PIN_RESET);
 }
@@ -163,6 +166,9 @@ void motor1_reverse(void)
 
 void motor2_stop(void)
 {
+	HAL_GPIO_WritePin(M2_IN1_GPIO_Port, M2_IN1_Pin, GPIO_PIN_SET);
+  HAL_GPIO_WritePin(M2_IN2_GPIO_Port, M2_IN2_Pin, GPIO_PIN_SET);
+	osDelay(MOTOR_BRAKE_TIME_MS);
   HAL_GPIO_WritePin(M2_IN1_GPIO_Port, M2_IN1_Pin, GPIO_PIN_RESET);
   HAL_GPIO_WritePin(M2_IN2_GPIO_Port, M2_IN2_Pin, GPIO_PIN_RESET);
 }
