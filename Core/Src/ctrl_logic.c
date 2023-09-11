@@ -28,63 +28,63 @@ struct motor_status_s front_motor = MOTOR_STATUS_DEFAULT;
 struct motor_status_s rear_motor = MOTOR_STATUS_DEFAULT;
 
 
-void motor1_slow_ramp_stop(void)
-{
-    uint8_t i = 0;
+//void motor1_slow_ramp_stop(void)
+//{
+//    uint8_t i = 0;
 
-    if(get_front_motor_cur_dir() == MOTOR_DIRECTION_FORWARD)
-    {
-        for(i = 0; i < 10; i++)
-        {
-            HAL_GPIO_WritePin(M1_IN2_GPIO_Port, M1_IN2_Pin, GPIO_PIN_SET);
-            osDelay(10 - i);
-            HAL_GPIO_WritePin(M1_IN2_GPIO_Port, M1_IN2_Pin, GPIO_PIN_RESET);
-            osDelay(i);
-        }
-        HAL_GPIO_WritePin(M1_IN2_GPIO_Port, M1_IN2_Pin, GPIO_PIN_RESET);
-        
-    }
-    else if(get_front_motor_cur_dir() == MOTOR_DIRECTION_REVERSE)
-    {
-        for(i = 0; i < 10; i++)
-        {
-            HAL_GPIO_WritePin(M1_IN1_GPIO_Port, M1_IN1_Pin, GPIO_PIN_SET);
-            osDelay(10 - i);
-            HAL_GPIO_WritePin(M1_IN1_GPIO_Port, M1_IN1_Pin, GPIO_PIN_RESET);
-            osDelay(i);
-        }
-        HAL_GPIO_WritePin(M1_IN1_GPIO_Port, M1_IN1_Pin, GPIO_PIN_RESET);
-    }
-}
+//    if(get_front_motor_cur_dir() == MOTOR_DIRECTION_FORWARD)
+//    {
+//        for(i = 0; i < 10; i++)
+//        {
+//            HAL_GPIO_WritePin(M1_IN2_GPIO_Port, M1_IN2_Pin, GPIO_PIN_SET);
+//            osDelay(10 - i);
+//            HAL_GPIO_WritePin(M1_IN2_GPIO_Port, M1_IN2_Pin, GPIO_PIN_RESET);
+//            osDelay(i);
+//        }
+//        HAL_GPIO_WritePin(M1_IN2_GPIO_Port, M1_IN2_Pin, GPIO_PIN_RESET);
+//        
+//    }
+//    else if(get_front_motor_cur_dir() == MOTOR_DIRECTION_REVERSE)
+//    {
+//        for(i = 0; i < 10; i++)
+//        {
+//            HAL_GPIO_WritePin(M1_IN1_GPIO_Port, M1_IN1_Pin, GPIO_PIN_SET);
+//            osDelay(10 - i);
+//            HAL_GPIO_WritePin(M1_IN1_GPIO_Port, M1_IN1_Pin, GPIO_PIN_RESET);
+//            osDelay(i);
+//        }
+//        HAL_GPIO_WritePin(M1_IN1_GPIO_Port, M1_IN1_Pin, GPIO_PIN_RESET);
+//    }
+//}
 
-void motor2_slow_ramp_stop(void)
-{
-    uint8_t i = 0;
+//void motor2_slow_ramp_stop(void)
+//{
+//    uint8_t i = 0;
 
-    if(get_rear_motor_cur_dir() == MOTOR_DIRECTION_FORWARD)
-    {
-        for(i = 0; i < 10; i++)
-        {
-            HAL_GPIO_WritePin(M2_IN2_GPIO_Port, M2_IN2_Pin, GPIO_PIN_SET);
-            osDelay(10 - i);
-            HAL_GPIO_WritePin(M2_IN2_GPIO_Port, M2_IN2_Pin, GPIO_PIN_RESET);
-            osDelay(i);
-        }
-        HAL_GPIO_WritePin(M2_IN2_GPIO_Port, M2_IN2_Pin, GPIO_PIN_RESET);
-        
-    }
-    else if(get_rear_motor_cur_dir() == MOTOR_DIRECTION_REVERSE)
-    {
-        for(i = 0; i < 10; i++)
-        {
-            HAL_GPIO_WritePin(M2_IN1_GPIO_Port, M2_IN1_Pin, GPIO_PIN_SET);
-            osDelay(10 - i);
-            HAL_GPIO_WritePin(M2_IN1_GPIO_Port, M2_IN1_Pin, GPIO_PIN_RESET);
-            osDelay(i);
-        }
-        HAL_GPIO_WritePin(M2_IN1_GPIO_Port, M2_IN1_Pin, GPIO_PIN_RESET);
-    }
-}
+//    if(get_rear_motor_cur_dir() == MOTOR_DIRECTION_FORWARD)
+//    {
+//        for(i = 0; i < 10; i++)
+//        {
+//            HAL_GPIO_WritePin(M2_IN2_GPIO_Port, M2_IN2_Pin, GPIO_PIN_SET);
+//            osDelay(10 - i);
+//            HAL_GPIO_WritePin(M2_IN2_GPIO_Port, M2_IN2_Pin, GPIO_PIN_RESET);
+//            osDelay(i);
+//        }
+//        HAL_GPIO_WritePin(M2_IN2_GPIO_Port, M2_IN2_Pin, GPIO_PIN_RESET);
+//        
+//    }
+//    else if(get_rear_motor_cur_dir() == MOTOR_DIRECTION_REVERSE)
+//    {
+//        for(i = 0; i < 10; i++)
+//        {
+//            HAL_GPIO_WritePin(M2_IN1_GPIO_Port, M2_IN1_Pin, GPIO_PIN_SET);
+//            osDelay(10 - i);
+//            HAL_GPIO_WritePin(M2_IN1_GPIO_Port, M2_IN1_Pin, GPIO_PIN_RESET);
+//            osDelay(i);
+//        }
+//        HAL_GPIO_WritePin(M2_IN1_GPIO_Port, M2_IN1_Pin, GPIO_PIN_RESET);
+//    }
+//}
 
 
 void front_motor_work_time_increase(void)
@@ -677,7 +677,7 @@ void door_auto_action_monitor(void)
 
     auto_action_tick++;
 
-    if (auto_action_tick == 25)     // this is 1s
+    if (auto_action_tick == 5)     // this is 1s
     {
         auto_action_tick = 0;
 
@@ -698,6 +698,8 @@ void door_auto_action_monitor(void)
             work_logic_mode = WORK_LOGIC_MODE_INIT;
             auto_clock_tick_second = 0;
         }
+
+        // printf("[DAM] auto close tick %d\r\n", auto_clock_tick_second);
     }
 }
 

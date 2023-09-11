@@ -2,7 +2,7 @@
  * @Author: emmovo
  * @Date: 2023-07-23 15:18:33
  * @LastEditors: emmovo
- * @LastEditTime: 2023-07-23 15:33:23
+ * @LastEditTime: 2023-09-11 11:44:35
  * @FilePath: \firmware\Core\Src\log.c
  * @Description: 
  * 
@@ -12,7 +12,6 @@
 
 #include "log.h"
 #include "main.h"
-
 
 
 
