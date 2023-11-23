@@ -99,6 +99,9 @@ void Error_Handler(void);
 #define FCN_LED1_Pin GPIO_PIN_9
 #define FCN_LED1_GPIO_Port GPIOB
 
+#define DOOR_STATUS_LED_Pin GPIO_PIN_2
+#define DOOR_STATUS_LED_GPIO_Port GPIOA
+
 /* USER CODE BEGIN Private defines */
 #define RX_BUFFER_SIZE 255
 

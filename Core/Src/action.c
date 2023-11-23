@@ -92,7 +92,7 @@ void fcn_led1_set(uint8_t state)
   }
 }
 
-void em2_enable_set(uint8_t state)
+void em1_enable_set(uint8_t state)
 {
   if(state == 1)
   {
@@ -106,7 +106,7 @@ void em2_enable_set(uint8_t state)
   }
 }
 
-void em1_enable_set(uint8_t state)
+void em2_enable_set(uint8_t state)
 {
   if(state == 1)
   {
@@ -123,14 +123,31 @@ void em1_enable_set(uint8_t state)
 
 void fault_out_set(uint8_t state)
 {
-  if(state == 1)
+  // if(state == 1)
+  // {
+  //   HAL_GPIO_WritePin(FAULT_GPIO_Port, FAULT_Pin, GPIO_PIN_RESET);
+  //   log_action("fault out on");
+  // }
+  // else
+  // {
+  //   HAL_GPIO_WritePin(FAULT_GPIO_Port, FAULT_Pin, GPIO_PIN_SET);
+  //   log_action("fault out off");
+  // }
+}
+
+void door_status_led_set(uint8_t state)
+{
+
+  if(state == 0)
   {
     HAL_GPIO_WritePin(FAULT_GPIO_Port, FAULT_Pin, GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(DOOR_STATUS_LED_GPIO_Port, DOOR_STATUS_LED_Pin, GPIO_PIN_SET);
     log_action("fault out on");
   }
   else
   {
     HAL_GPIO_WritePin(FAULT_GPIO_Port, FAULT_Pin, GPIO_PIN_SET);
+    HAL_GPIO_WritePin(DOOR_STATUS_LED_GPIO_Port, DOOR_STATUS_LED_Pin, GPIO_PIN_RESET);
     log_action("fault out off");
   }
 }

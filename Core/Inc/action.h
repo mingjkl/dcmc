@@ -25,6 +25,7 @@ void fcn_led1_set(uint8_t state);
 void em1_enable_set(uint8_t state);
 void em2_enable_set(uint8_t state);
 void fault_out_set(uint8_t state);
+void door_status_led_set(uint8_t state);
 void motor1_stop(void);
 void motor1_forward(void);
 void motor1_reverse(void);
