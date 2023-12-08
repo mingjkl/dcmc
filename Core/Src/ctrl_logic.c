@@ -244,7 +244,7 @@ void rear_door_em_unlock(void)
     log_ctrl("rear_door_em_unlock");
 }
 
-void front_door_close(void)
+void front_door_open(void)
 {
     set_front_motor_cur_dir(MOTOR_DIRECTION_FORWARD);
     set_front_motor_working(true);
@@ -252,11 +252,11 @@ void front_door_close(void)
     front_door_em_unlock();
     osDelay(EM_UNLOCK_TIME_MS);
     motor1_forward();
-    log_ctrl("front_door_close");
+    log_ctrl("front_door_open");
     door_status_led_set(1);
 }
 
-void front_door_open(void)
+void front_door_close(void)
 {
 
     set_front_motor_cur_dir(MOTOR_DIRECTION_REVERSE);
@@ -264,7 +264,7 @@ void front_door_open(void)
     front_motor_work_time_clear();
     motor1_reverse();
     front_door_em_lock();
-    log_ctrl("front_door_open");
+    log_ctrl("front_door_close");
     door_status_led_set(0);
 }
 
@@ -274,7 +274,7 @@ void front_door_open(void)
  *     It will set motor direction, start motor, unlock em lock, and set motor working flag.
  * 
  */
-void rear_door_close(void)
+void rear_door_open(void)
 {
 
     set_rear_motor_cur_dir(MOTOR_DIRECTION_FORWARD);       // set motor direction
@@ -283,7 +283,7 @@ void rear_door_close(void)
     rear_door_em_unlock();                                 // unlock em lock
     osDelay(EM_UNLOCK_TIME_MS);     
     motor2_forward();                                       // start motor
-    log_ctrl("front_door_close");
+    log_ctrl("front_door_open");
     door_status_led_set(1);
 
 }
@@ -294,7 +294,7 @@ void rear_door_close(void)
  * 
  */
 
-void rear_door_open(void)
+void rear_door_close(void)
 {
 
     set_rear_motor_cur_dir(MOTOR_DIRECTION_REVERSE);    // set motor direction
@@ -302,7 +302,7 @@ void rear_door_open(void)
     rear_motor_work_time_clear();                       // clear motor working time
     motor2_reverse();                                   // start motor
     rear_door_em_lock();                                // lock em lock
-    log_ctrl("rear_door_open");
+    log_ctrl("rear_door_close");
     door_status_led_set(0);
 
 }
