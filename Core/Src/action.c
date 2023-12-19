@@ -23,9 +23,31 @@
 #define ADC1_FILTER_TIMES 20      // vin and set current threshold adc filter times
 #define ADC2_FILTER_TIMES 200     // motor current adc filter times
 
+#define CUR_SAMPLE_DELAY_TIME 1     // motor current sample delay time
+
 
 struct status_data_s status_data;
 struct status_data_s status_data_last;
+
+uint16_t cur_sample_delay_cnt = 0;
+
+void cur_sample_delay_set(uint16_t cnt)
+{
+  cur_sample_delay_cnt = cnt;
+}
+
+uint16_t cur_sample_delay_get(void)
+{
+  return cur_sample_delay_cnt;
+}
+
+void cur_sample_delay_dec(void)
+{
+  if(cur_sample_delay_cnt > 0)
+  {
+    cur_sample_delay_cnt--;
+  }
+}
 
 /**
  * @brief this function will init status_data and status_data_last
@@ -164,6 +186,7 @@ void motor1_stop(void)
 void motor1_forward(void)
 {
 
+  cur_sample_delay_set(CUR_SAMPLE_DELAY_TIME);
   motor1_stop();
   osDelay(MOTOR_BRAKE_TIME_MS);
   HAL_GPIO_WritePin(M1_IN1_GPIO_Port, M1_IN1_Pin, GPIO_PIN_SET);
@@ -173,7 +196,7 @@ void motor1_forward(void)
 
 void motor1_reverse(void)
 {
-
+  cur_sample_delay_set(CUR_SAMPLE_DELAY_TIME);
   motor1_stop();
   osDelay(MOTOR_BRAKE_TIME_MS);
   HAL_GPIO_WritePin(M1_IN1_GPIO_Port, M1_IN1_Pin, GPIO_PIN_RESET);
@@ -192,7 +215,7 @@ void motor2_stop(void)
 
 void motor2_forward(void)
 {
-
+  cur_sample_delay_set(CUR_SAMPLE_DELAY_TIME);
   motor2_stop();
   osDelay(MOTOR_BRAKE_TIME_MS);
   HAL_GPIO_WritePin(M2_IN1_GPIO_Port, M2_IN1_Pin, GPIO_PIN_SET);
@@ -202,6 +225,7 @@ void motor2_forward(void)
 
 void motor2_reverse(void)
 {
+  cur_sample_delay_set(CUR_SAMPLE_DELAY_TIME);
   motor2_stop();
   osDelay(MOTOR_BRAKE_TIME_MS);
   HAL_GPIO_WritePin(M2_IN1_GPIO_Port, M2_IN1_Pin, GPIO_PIN_RESET);
@@ -229,7 +253,7 @@ GPIO_PinState io_level_filt(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin)
     return GPIO_PIN_RESET;
   }
   else
-  {
+  {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
     return GPIO_PIN_SET;
   }
 }
@@ -379,8 +403,19 @@ void motor1_cur_and_motor2_cur_updata(void)
 
 
 
-   status_data.motor1_cur = adc_to_cur(adc2_value_sum[0] / ADC2_FILTER_TIMES);
-   status_data.motor2_cur = adc_to_cur(adc2_value_sum[1] / ADC2_FILTER_TIMES);
+  if(cur_sample_delay_get() == 0)
+  {
+    HAL_GPIO_WritePin(FCN_LED1_GPIO_Port, FCN_LED1_Pin, GPIO_PIN_SET);
+    status_data.motor1_cur = adc_to_cur(adc2_value_sum[0] / ADC2_FILTER_TIMES);
+    status_data.motor2_cur = adc_to_cur(adc2_value_sum[1] / ADC2_FILTER_TIMES);
+    HAL_GPIO_WritePin(FCN_LED1_GPIO_Port, FCN_LED1_Pin, GPIO_PIN_RESET);
+  }
+  else
+  {
+    HAL_GPIO_WritePin(FCN_LED1_GPIO_Port, FCN_LED1_Pin, GPIO_PIN_RESET);
+    cur_sample_delay_dec();
+  }
+   
 
 
 }
