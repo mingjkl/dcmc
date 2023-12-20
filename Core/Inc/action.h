@@ -59,4 +59,6 @@ bool is_contact1_trigger(void);
 bool is_contact2_trigger(void);
 bool is_contact3_trigger(void);
 
+void door_status_led_set(uint8_t state);
+
 #endif // _ACTION_H_

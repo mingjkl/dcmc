@@ -194,6 +194,19 @@ bool is_rear_door_contact_connect(void)
     return get_contact3_state();
 }
 
+bool is_all_door_close(void)
+{
+    if(get_front_motor_cur_dir() == MOTOR_DIRECTION_REVERSE &&
+        get_rear_motor_cur_dir() == MOTOR_DIRECTION_REVERSE)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+}
+
 bool is_front_key_interface_change(void)
 {
     if(is_key1_trigger() || is_key2_trigger())
@@ -253,7 +266,7 @@ void front_door_open(void)
     osDelay(EM_UNLOCK_TIME_MS);
     motor1_forward();
     log_ctrl("front_door_open");
-    door_status_led_set(1);
+    
 }
 
 void front_door_close(void)
@@ -265,7 +278,7 @@ void front_door_close(void)
     motor1_reverse();
     front_door_em_lock();
     log_ctrl("front_door_close");
-    door_status_led_set(0);
+
 }
 
 
@@ -284,7 +297,6 @@ void rear_door_open(void)
     osDelay(EM_UNLOCK_TIME_MS);     
     motor2_forward();                                       // start motor
     log_ctrl("front_door_open");
-    door_status_led_set(1);
 
 }
 
@@ -303,7 +315,6 @@ void rear_door_close(void)
     motor2_reverse();                                   // start motor
     rear_door_em_lock();                                // lock em lock
     log_ctrl("rear_door_close");
-    door_status_led_set(0);
 
 }
 

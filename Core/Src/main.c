@@ -727,7 +727,11 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
+
+
 /* USER CODE BEGIN MX_GPIO_Init_2 */
+
+  HAL_GPIO_WritePin(GPIOB, M1_IN1_Pin|M1_IN2_Pin|M2_IN1_Pin|M2_IN2_Pin, GPIO_PIN_RESET);
 
   GPIO_InitStruct.Pin = DOOR_STATUS_LED_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
@@ -783,6 +787,15 @@ void monitorTask(void *argument)
     {
       motor_cur_monitor();
       door_auto_action_monitor();
+
+      if(is_all_door_close() == false)
+      {
+        door_status_led_set(1);
+      }
+      else
+      {
+        door_status_led_set(0);
+      }
       // wait_ready_mode_timeout_monitor();
     }
     

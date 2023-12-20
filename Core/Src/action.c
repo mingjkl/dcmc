@@ -145,16 +145,18 @@ void em2_enable_set(uint8_t state)
 
 void fault_out_set(uint8_t state)
 {
-  // if(state == 1)
-  // {
-  //   HAL_GPIO_WritePin(FAULT_GPIO_Port, FAULT_Pin, GPIO_PIN_RESET);
-  //   log_action("fault out on");
-  // }
-  // else
-  // {
-  //   HAL_GPIO_WritePin(FAULT_GPIO_Port, FAULT_Pin, GPIO_PIN_SET);
-  //   log_action("fault out off");
-  // }
+  if(state == 1)
+  {
+    // HAL_GPIO_WritePin(FAULT_GPIO_Port, FAULT_Pin, GPIO_PIN_RESET);
+    fcn_led1_set(1);
+    log_action("fault out on");
+  }
+  else
+  {
+    // HAL_GPIO_WritePin(FAULT_GPIO_Port, FAULT_Pin, GPIO_PIN_SET);
+    fcn_led1_set(0);
+    log_action("fault out off");
+  }
 }
 
 void door_status_led_set(uint8_t state)
@@ -405,14 +407,11 @@ void motor1_cur_and_motor2_cur_updata(void)
 
   if(cur_sample_delay_get() == 0)
   {
-    HAL_GPIO_WritePin(FCN_LED1_GPIO_Port, FCN_LED1_Pin, GPIO_PIN_SET);
     status_data.motor1_cur = adc_to_cur(adc2_value_sum[0] / ADC2_FILTER_TIMES);
     status_data.motor2_cur = adc_to_cur(adc2_value_sum[1] / ADC2_FILTER_TIMES);
-    HAL_GPIO_WritePin(FCN_LED1_GPIO_Port, FCN_LED1_Pin, GPIO_PIN_RESET);
   }
   else
   {
-    HAL_GPIO_WritePin(FCN_LED1_GPIO_Port, FCN_LED1_Pin, GPIO_PIN_RESET);
     cur_sample_delay_dec();
   }
    
