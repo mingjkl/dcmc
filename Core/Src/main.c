@@ -426,6 +426,11 @@ int main(void)
 	printf("DCMC Reset\r\n");
   printf("Init OK\r\n");
 
+  for(uint32_t i = 0; i < 0x000FFFFF; i++)
+  {
+    __NOP();
+  }
+
   /* USER CODE END 2 */
 
   /* Init scheduler */
