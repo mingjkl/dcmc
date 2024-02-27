@@ -998,16 +998,24 @@ void main_ctrl_logic(void)
     
     if(work_logic_mode == WORK_LOGIC_MODE_INIT)
     {
-        if(is_acd_contact_connect() == true)
+
+        fcn_led1_set(1);
+
+        for(i = 0; i < 3; i++)
         {
-            front_door_close();
-            rear_door_close();
+            if(is_acd_contact_connect() == true)
+            {
+                front_door_close();
+                rear_door_close();
+            }
+            else
+            {
+                front_door_open();
+                rear_door_open();
+            }
         }
-        else
-        {
-            front_door_open();
-            rear_door_open();
-        }
+
+        fcn_led1_set(0);    
 
         work_logic_mode = WORK_LOGIC_MODE_NORMAL;
     }
