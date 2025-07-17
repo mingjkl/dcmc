@@ -436,13 +436,13 @@ void motor_cur_monitor(void)
 
     uint32_t threshold_cur = get_set_cur_threshold();
 
-    if(front_motor_cur > threshold_cur)
+    if(front_motor_cur > threshold_cur)  // 触发过载保护
     {
-        front_door_oc_lock();
+        front_door_oc_lock();   // 锁定前面电机
 
         log_ctrl("front_motor_cur > threshold_cur");
 
-        if (get_front_motor_cur_dir() == MOTOR_DIRECTION_FORWARD)
+        if (get_front_motor_cur_dir() == MOTOR_DIRECTION_FORWARD)      // 设置解锁后电机的运动方向
         {
             set_front_motor_unlock_dir(MOTOR_DIRECTION_REVERSE);
             log_ctrl("set_front_motor_unlock_dir(MOTOR_DIRECTION_REVERSE)");
@@ -453,16 +453,18 @@ void motor_cur_monitor(void)
             log_ctrl("set_front_motor_unlock_dir(MOTOR_DIRECTION_FORWARD)");
         }
 
-        if (work_logic_mode == WORK_LOGIC_MODE_NORMAL)
+        if (work_logic_mode == WORK_LOGIC_MODE_NORMAL)      // 正常模式下触发过载保护输出故障
         {
             fault_out_set(1);
         }
 
-        if(work_logic_mode == WORK_LOGIC_AIRC_DISCONN)
+        if(work_logic_mode == WORK_LOGIC_AIRC_DISCONN)      // 空调断开模式下触发过载保护
         {
             work_logic_mode = WORK_LOGIC_MODE_INIT_FAIL;
         }
     }
+
+    // 逻辑同上
 
     if(rear_motor_cur > threshold_cur)
     {
@@ -515,7 +517,7 @@ bool is_rear_motor_output_fault(void)
     return rear_motor.output_fault;
 }
 
-void motor_fault_monitor(void)
+void motor_fault_monitor(void)  // 此函数也没有被调用
 {
     // This function is used to monitor status of motor output fault.
     // If motor output fault is detected, stop motor and set fault output.
@@ -733,7 +735,7 @@ void wait_ready_mode_timeout_tick_clear(void)
     wait_ready_mode_timeout_tick_second = 0;
 }
 
-void wait_ready_mode_timeout_monitor(void)
+void wait_ready_mode_timeout_monitor(void)      // 不会被调用
 {
     if(work_logic_mode == WORK_LOGIC_MODE_WAIT_READY)
     {
@@ -1001,8 +1003,9 @@ void main_ctrl_logic(void)
 
         fcn_led1_set(1);
 
-        for(i = 0; i < 3; i++)
+        for(i = 0; i < 3; i++)      // 开机时尝试3次动作，判断是否推杆电机是否堵转
         {
+            // 尝试触发堵转保护
             if(is_acd_contact_connect() == true)
             {
                 front_door_close();
@@ -1015,6 +1018,8 @@ void main_ctrl_logic(void)
             }
         }
 
+        // 启动正常，进入正常模式
+
         fcn_led1_set(0);    
 
         work_logic_mode = WORK_LOGIC_MODE_NORMAL;
@@ -1022,22 +1027,25 @@ void main_ctrl_logic(void)
 
     if(work_logic_mode == WORK_LOGIC_MODE_NORMAL)
     {
-        if(is_acd_contact_connect() == false)
+
+        // 正常状态下，一直处于一下动作循环
+
+        if(is_acd_contact_connect() == false)       // 如果空调接触器断开，并进入空调断开模式
         {
             front_door_open();
             rear_door_open();
 
             work_logic_mode = WORK_LOGIC_AIRC_DISCONN;
         }  
-        else
+        else        // 如空调接触器闭合，相应按键反转动作
         {
-            if(is_front_key_interface_change() == true)
+            if(is_front_key_interface_change() == true)     // 如果前门按键接口有变化
             {
-                if(is_front_door_oc_lock() == true)
+                if(is_front_door_oc_lock() == true)         // 如果前门处于过载保护状态
                 {
-                    front_door_oc_unlock();
-                    fault_out_set(0);
-                    if(get_front_motor_unlock_dir() == MOTOR_DIRECTION_FORWARD)
+                    front_door_oc_unlock();     // 解除前门过载保护状态
+                    fault_out_set(0);           // 解除故障输出状态
+                    if(get_front_motor_unlock_dir() == MOTOR_DIRECTION_FORWARD)     // 按堵转前的反转方向解锁
                     {
                         front_door_open();
                     }
@@ -1049,7 +1057,7 @@ void main_ctrl_logic(void)
                 }
                 else
                 {
-                    if(get_front_motor_cur_dir() == MOTOR_DIRECTION_FORWARD)
+                    if(get_front_motor_cur_dir() == MOTOR_DIRECTION_FORWARD)       // 如没有堵转保持逻辑方向动作
                     {
                         front_door_close();
                     }
@@ -1059,6 +1067,9 @@ void main_ctrl_logic(void)
                     }
                 }
             }
+
+
+            // 后门控制逻辑同上
 
             if(is_rear_key_interface_change() == true)
             {
@@ -1091,22 +1102,23 @@ void main_ctrl_logic(void)
         }
     }
 
-    if(work_logic_mode == WORK_LOGIC_AIRC_DISCONN)
+    if(work_logic_mode == WORK_LOGIC_AIRC_DISCONN)  // 空调接触器断开后，处于这个状态循环
     {
-        if(is_acd_contact_connect() == true)
+        if(is_acd_contact_connect() == true)        // 一直等待空调接触器闭合
         {
+            // 空调接触器闭合后，前后门都关闭
             front_door_close();
             rear_door_close();
-
+            // 退出到正常模式
             work_logic_mode = WORK_LOGIC_MODE_NORMAL;
         }
     }
 
-    if(work_logic_mode == WORK_LOGIC_MODE_INIT_FAIL)
+    if(work_logic_mode == WORK_LOGIC_MODE_INIT_FAIL)    // 空调接触器断开后，开门过程中进入过载保护状态进入这个模式
     {
         log_ctrl("Init Fail Mode");
-        init_fail_retry_time++;
-        if(init_fail_retry_time == 3)
+        init_fail_retry_time++;         // 记录重试次数,注意该值在程序生命期内永远不会清零
+        if(init_fail_retry_time == 3)   // 重试3次后，进入错误模式
         {
             log_ctrl("init fail retry 3 times, enter normal mode");
             fault_out_set(1);
@@ -1117,11 +1129,11 @@ void main_ctrl_logic(void)
         {
             log_ctrl("init fail, retry");
             
-            for(i = 0; i < init_fail_retry_delay_time; i++)
+            for(i = 0; i < init_fail_retry_delay_time; i++)     // 等待一定时间
             {
                 osDelay(1000);
             }
-            work_logic_mode = WORK_LOGIC_MODE_INIT;
+            work_logic_mode = WORK_LOGIC_MODE_INIT;     // 进入初始化模式
         }
         
     }
