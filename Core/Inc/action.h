@@ -18,6 +18,10 @@ struct status_data_s
   uint16_t motor2_cur;
   uint16_t vin;
   uint16_t set_cur_threshold;
+  bool current_k1;
+  bool current_k2;
+  bool current_k3;
+  bool current_k4;
 };
 
 void flash_led_set(uint8_t state);
@@ -39,6 +43,10 @@ bool get_key4_state(void);
 bool get_contact1_state(void);
 bool get_contact2_state(void);
 bool get_contact3_state(void);
+bool get_current_k1_state(void);
+bool get_current_k2_state(void);
+bool get_current_k3_state(void);
+bool get_current_k4_state(void);
 
 void status_updata(void);
 bool adc1_get_value(uint32_t *value);

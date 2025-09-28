@@ -12,6 +12,7 @@
 #include "action.h"
 #include "main.h"
 #include "log.h"
+#include "ctrl_logic.h"
 
 #define MOTOR_BRAKE_TIME_MS 200     // motor brake time, unit: ms
 
@@ -82,7 +83,21 @@ void status_init(void)
     status_data_last.motor1_cur = status_data.motor1_cur;
     status_data_last.motor2_cur = status_data.motor2_cur;
 
+    status_data.current_k1 = get_current_k1_state();
+    status_data.current_k2 = get_current_k2_state();
+    status_data.current_k3 = get_current_k3_state();
+    status_data.current_k4 = get_current_k4_state();
 
+}
+
+uint32_t current_key_to_value(uint32_t max_current, uint32_t min_current)
+{
+  uint8_t current_level = 0;
+  current_level = (status_data.current_k1 << 3) |
+                 (status_data.current_k2 << 2) |
+                 (status_data.current_k3 << 1) |
+                 (status_data.current_k4 << 0);
+  return ((max_current - min_current) * current_level) / 16 + min_current;
 }
 
 void flash_led_set(uint8_t state)
@@ -260,6 +275,55 @@ GPIO_PinState io_level_filt(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin)
   }
 }
 
+bool get_current_k1_state(void)
+{
+  if (HAL_GPIO_ReadPin(CURRENT_K1_Port, CURRENT_K1_Pin) == GPIO_PIN_SET)
+  {
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+bool get_current_k2_state(void)
+{
+  if (HAL_GPIO_ReadPin(CURRENT_K2_Port, CURRENT_K2_Pin) == GPIO_PIN_SET)
+  {
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+bool get_current_k3_state(void)
+{
+  if (HAL_GPIO_ReadPin(CURRENT_K3_Port, CURRENT_K3_Pin) == GPIO_PIN_SET)
+  {
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+bool get_current_k4_state(void)
+{
+  if (HAL_GPIO_ReadPin(CURRENT_K4_Port, CURRENT_K4_Pin) == GPIO_PIN_SET)
+  {
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+
 bool get_key1_state(void)
 {
   if(io_level_filt(KEY1_GPIO_Port, KEY1_Pin) == GPIO_PIN_RESET)
@@ -380,7 +444,12 @@ void vin_and_set_cur_threshold_updata(void)
     }
 
     status_data.vin = adc_to_vin((uint16_t)(adc1_value_sum[1] / ADC1_FILTER_TIMES));
-    status_data.set_cur_threshold = adc_to_set_cur_threshold((uint16_t)(adc1_value_sum[0] / ADC1_FILTER_TIMES));
+    // status_data.set_cur_threshold = adc_to_set_cur_threshold((uint16_t)(adc1_value_sum[0] / ADC1_FILTER_TIMES));
+    status_data.current_k1 = get_current_k1_state();
+    status_data.current_k2 = get_current_k2_state();
+    status_data.current_k3 = get_current_k3_state();
+    status_data.current_k4 = get_current_k4_state();
+    status_data.set_cur_threshold = current_key_to_value(CURRENT_THRESHOLD_MAX, CURRENT_THRESHOLD_MIN);
 
 }
 

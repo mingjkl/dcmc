@@ -16,6 +16,8 @@
 // #define MOTOR_WORKING_TIMEOUT_MS 15000
 
 #define MOTOR_WORKING_TIMEOUT_MS 5000
+#define CURRENT_THRESHOLD_MAX 2100
+#define CURRENT_THRESHOLD_MIN 500
 
 #define MOTOR_STATUS_DEFAULT {                      \
                             false,                  \

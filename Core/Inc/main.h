@@ -103,6 +103,17 @@ void Error_Handler(void);
 #define DOOR_STATUS_LED_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
+
+#define CURRENT_K1_Port GPIOA
+#define CURRENT_K2_Port GPIOA
+#define CURRENT_K3_Port GPIOA
+#define CURRENT_K4_Port GPIOB
+
+#define CURRENT_K1_Pin GPIO_PIN_0
+#define CURRENT_K2_Pin GPIO_PIN_5
+#define CURRENT_K3_Pin GPIO_PIN_1
+#define CURRENT_K4_Pin GPIO_PIN_2
+
 #define RX_BUFFER_SIZE 255
 
 #define bool	uint8_t
